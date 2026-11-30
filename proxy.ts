@@ -2,6 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { EEA_UK_CH_COUNTRY_CODES } from "@/lib/analytics/ga4-constants";
 
 const EEA_SET = new Set<string>(EEA_UK_CH_COUNTRY_CODES);
+const PRIMARY_SITE_ORIGIN = "https://dailycalcwell.com";
+const NETLIFY_DEFAULT_HOST = "dailycalcwell.netlify.app";
+
+function extractHostname(request: NextRequest): string {
+  const raw =
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    request.nextUrl.hostname ||
+    "";
+  return raw.split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
+}
 
 function extractCountryCode(request: NextRequest): string | null {
   const nfGeo = request.headers.get("x-nf-geo");
@@ -40,7 +51,24 @@ function extractCountryCode(request: NextRequest): string | null {
 }
 
 export function proxy(request: NextRequest) {
+  const hostname = extractHostname(request);
+
+  if (
+    hostname === NETLIFY_DEFAULT_HOST &&
+    (request.method === "GET" || request.method === "HEAD")
+  ) {
+    const targetUrl = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      PRIMARY_SITE_ORIGIN
+    );
+    return NextResponse.redirect(targetUrl, 301);
+  }
+
   const response = NextResponse.next();
+
+  if (hostname.endsWith(".netlify.app")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   const countryCode = extractCountryCode(request);
   if (countryCode) {

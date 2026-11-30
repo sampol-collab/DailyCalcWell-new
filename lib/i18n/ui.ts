@@ -13,6 +13,8 @@ export interface UiDictionary {
     language: string;
     openMenu: string;
     closeMenu: string;
+    switchToDark: string;
+    switchToLight: string;
   };
   search: {
     placeholder: string;
@@ -266,6 +268,8 @@ const EN_UI: UiDictionary = {
     language: "Language",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
+    switchToDark: "Switch to dark mode",
+    switchToLight: "Switch to light mode",
   },
   search: {
     placeholder:
@@ -696,6 +700,8 @@ const HI_UI: UiDictionary = {
     language: "भाषा",
     openMenu: "नेविगेशन मेनू खोलें",
     closeMenu: "नेविगेशन मेनू बंद करें",
+    switchToDark: "डार्क मोड चालू करें",
+    switchToLight: "लाइट मोड चालू करें",
   },
   search: {
     placeholder: "कैलकुलेटर खोजें (जैसे BMI, प्रतिशत, उम्र, गर्भावस्था तिथि, छूट)...",
@@ -1125,6 +1131,8 @@ const ES_UI: UiDictionary = {
     language: "Idioma",
     openMenu: "Abrir menú de navegación",
     closeMenu: "Cerrar menú de navegación",
+    switchToDark: "Cambiar a modo oscuro",
+    switchToLight: "Cambiar a modo claro",
   },
   search: {
     placeholder:
@@ -1555,6 +1563,8 @@ const FR_UI: UiDictionary = {
     language: "Langue",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
+    switchToDark: "Passer en mode sombre",
+    switchToLight: "Passer en mode clair",
   },
   search: {
     placeholder:
@@ -1985,6 +1995,8 @@ const DE_UI: UiDictionary = {
     language: "Sprache",
     openMenu: "Navigationsmenü öffnen",
     closeMenu: "Navigationsmenü schließen",
+    switchToDark: "Zum dunklen Modus wechseln",
+    switchToLight: "Zum hellen Modus wechseln",
   },
   search: {
     placeholder:
@@ -2415,6 +2427,8 @@ const PT_UI: UiDictionary = {
     language: "Idioma",
     openMenu: "Abrir menu",
     closeMenu: "Fechar menu",
+    switchToDark: "Mudar para modo escuro",
+    switchToLight: "Mudar para modo claro",
   },
   search: {
     placeholder:

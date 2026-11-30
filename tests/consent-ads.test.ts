@@ -445,3 +445,92 @@ test("ConsentBootstrap inline script executes Consent Mode v2 & NPA defaults det
   assert.equal((necessaryOnly.dataLayer[0][2] as Record<string, unknown>).ad_storage, "denied");
 });
 
+test("proxy & netlify.toml enforce 301 redirect from dailycalcwell.netlify.app and noindex preview hosts", () => {
+  const netlifyToml = fs.readFileSync(path.join(process.cwd(), "netlify.toml"), "utf8");
+  assert.ok(netlifyToml.includes('from = "https://dailycalcwell.netlify.app/*"'));
+  assert.ok(netlifyToml.includes('to = "https://dailycalcwell.com/:splat"'));
+  assert.ok(netlifyToml.includes("status = 301"));
+
+  const legacyReq = new NextRequest(
+    "https://dailycalcwell.netlify.app/bmi-calculator/?unit=metric",
+    {
+      headers: { "x-forwarded-host": "dailycalcwell.netlify.app" },
+    }
+  );
+  const legacyRes = proxy(legacyReq);
+  assert.equal(legacyRes.status, 301);
+  assert.equal(
+    legacyRes.headers.get("location"),
+    "https://dailycalcwell.com/bmi-calculator/?unit=metric"
+  );
+
+  const previewReq = new NextRequest("https://deploy-preview-9--dailycalcwell.netlify.app/", {
+    headers: { host: "deploy-preview-9--dailycalcwell.netlify.app" },
+  });
+  const previewRes = proxy(previewReq);
+  assert.equal(previewRes.status, 200);
+  assert.equal(previewRes.headers.get("x-robots-tag"), "noindex, nofollow");
+
+  const prodReq = new NextRequest("https://dailycalcwell.com/percentage-calculator/", {
+    headers: { host: "dailycalcwell.com" },
+  });
+  const prodRes = proxy(prodReq);
+  assert.equal(prodRes.status, 200);
+  assert.equal(prodRes.headers.get("x-robots-tag"), null);
+});
+
+test("Dark mode bootstrap, header toggle, and 6-locale labels behave deterministically", async () => {
+  const vm = await import("node:vm");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { ThemeBootstrap, THEME_STORAGE_KEY } = await import(
+    "../components/layout/ThemeBootstrap"
+  );
+
+  for (const locale of SUPPORTED_LOCALES) {
+    const ui = getUiDictionary(locale);
+    assert.ok(ui.nav.switchToDark.trim().length > 3, `Missing switchToDark in ${locale}`);
+    assert.ok(ui.nav.switchToLight.trim().length > 3, `Missing switchToLight in ${locale}`);
+  }
+
+  for (const layoutRel of ["app/(en)/layout.tsx", "app/[lang]/layout.tsx"]) {
+    const layoutSrc = fs.readFileSync(path.join(process.cwd(), layoutRel), "utf8");
+    assert.ok(layoutSrc.includes("<ThemeBootstrap />"), `${layoutRel} must mount ThemeBootstrap`);
+  }
+
+  const headerSrc = fs.readFileSync(
+    path.join(process.cwd(), "components/layout/Header.tsx"),
+    "utf8"
+  );
+  assert.ok(headerSrc.includes("<ThemeToggle />"), "Header must render ThemeToggle");
+
+  const markup = renderToStaticMarkup(ThemeBootstrap());
+  const match = markup.match(/<script id="dailycalcwell-theme-bootstrap">([\s\S]*?)<\/script>/);
+  assert.ok(match && match[1], "ThemeBootstrap script must render cleanly");
+  const scriptJs = match[1];
+
+  const runThemeScript = (stored: string | null, prefersDark: boolean) => {
+    const classes = new Set<string>();
+    const root = {
+      classList: {
+        add: (c: string) => classes.add(c),
+        remove: (c: string) => classes.delete(c),
+      },
+      style: { colorScheme: "" },
+    };
+    const context = {
+      document: { documentElement: root },
+      window: {
+        localStorage: { getItem: (k: string) => (k === THEME_STORAGE_KEY ? stored : null) },
+        matchMedia: () => ({ matches: prefersDark }),
+      },
+    };
+    vm.runInNewContext(scriptJs, context);
+    return { isDark: classes.has("dark"), colorScheme: root.style.colorScheme };
+  };
+
+  assert.deepEqual(runThemeScript("dark", false), { isDark: true, colorScheme: "dark" });
+  assert.deepEqual(runThemeScript("light", true), { isDark: false, colorScheme: "light" });
+  assert.deepEqual(runThemeScript(null, true), { isDark: true, colorScheme: "dark" });
+  assert.deepEqual(runThemeScript(null, false), { isDark: false, colorScheme: "light" });
+});
+

@@ -22,7 +22,7 @@ export function SiteBodyLayout({ locale, children }: SiteBodyLayoutProps) {
   return (
     <body
       suppressHydrationWarning
-      className="min-h-screen flex flex-col bg-white text-slate-900"
+      className="min-h-screen flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-150"
     >
       <a
         href="#main-content"
