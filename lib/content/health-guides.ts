@@ -55,11 +55,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "No. BMI measures total weight relative to height without separating lean muscle from adipose tissue. Consider pairing it with waist circumference or our Body Fat Calculator.",
       },
-      {
-        question: "What is the normal adult BMI range and when is BMI considered overweight?",
-        answer:
-          "Under standard global WHO/CDC adult criteria, a normal BMI is 18.5 to 24.9, underweight is below 18.5, overweight is 25.0 to 29.9, and obesity begins at 30.0 or higher.",
-      },
     ],
     references: [
       {
@@ -124,11 +119,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Generally no. Your body needs additional energy for everyday movement and digestion. Use TDEE to estimate total burn before applying a moderate, sustainable adjustment.",
       },
-      {
-        question: "Does age affect Basal Metabolic Rate (BMR)?",
-        answer:
-          "Yes. In the Mifflin-St Jeor equation, resting calorie needs decrease by 5 kcal/day for each additional year of age (alongside height, weight, and the male +5 or female −161 constant).",
-      },
     ],
     references: [
       {
@@ -185,11 +175,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         question: "What is the difference between BMR and TDEE?",
         answer:
           "BMR estimates calories burned at complete rest, whereas TDEE adds calories burned through walking, work, digestion, and exercise.",
-      },
-      {
-        question: "How do I calculate my daily maintenance calories?",
-        answer:
-          "Multiply your Mifflin-St Jeor BMR by your weekly activity factor (from 1.2 for sedentary up to 1.9 for extra active) to estimate how many calories maintain your current weight.",
       },
     ],
     references: [
@@ -254,11 +239,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Equation-based estimates typically get within 10–15% for most adults. Treat the output as a starting benchmark rather than an exact guarantee.",
       },
-      {
-        question: "How many calories should I eat to maintain or gain weight?",
-        answer:
-          "Select 'Maintain Weight' to match your estimated TDEE, or choose Mild Gain (+250 kcal/day) or Weight Gain (+500 kcal/day) above maintenance depending on your target pace.",
-      },
     ],
     references: [
       {
@@ -319,11 +299,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "No. It was originally published to assist pharmacists in calculating creatinine clearance and medication dosages.",
       },
-      {
-        question: "What is the difference between ideal weight formulas and a healthy BMI range?",
-        answer:
-          "Ideal weight equations (Devine, Robinson, Miller, Hamwi) return a single reference point based on height and sex, whereas the healthy BMI range (18.5–24.9) provides a realistic multi-kilogram span for varying body builds.",
-      },
     ],
     references: [
       {
@@ -381,11 +356,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Two people with the same BMI can carry vastly different amounts of muscle vs. fat. Circumference tracking helps monitor waist changes even when scale weight stays steady.",
       },
-      {
-        question: "What is a healthy body fat percentage range for men and women?",
-        answer:
-          "General ACE adult reference categories list Fitness at 14–17% and Average at 18–24% for men, and Fitness at 21–24% and Average at 25–31% for women.",
-      },
     ],
     references: [
       {
@@ -439,11 +409,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         question: "Does plant-based vs. animal protein change the total grams?",
         answer:
           "The gram target remains similar, though people relying solely on plant sources often spread varied legumes, soy, grains, and nuts across meals to cover all essential amino acids.",
-      },
-      {
-        question: "How much protein do I need per day for fitness or muscle gain?",
-        answer:
-          "Using body weight in kilograms, this calculator estimates 1.2–1.5 g/kg for active fitness, 1.2–1.6 g/kg for endurance sports, and 1.6–2.0 g/kg for strength and muscle-building training.",
       },
     ],
     references: [
@@ -503,11 +468,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         question: "Is drinking too much water dangerous?",
         answer:
           "Yes. Drinking excessive water rapidly—especially during endurance sports without electrolytes—can dilute blood sodium levels (hyponatremia). Listen to thirst cues and check pale-yellow urine color.",
-      },
-      {
-        question: "How much does exercise or hot weather increase daily water needs?",
-        answer:
-          "Starting from a 33 mL/kg baseline, the calculator adds 350 mL per 30 minutes of exercise and +300 mL for warm or humid climates—showing totals in liters, ounces, and 8-oz cups.",
       },
     ],
     references: [
@@ -571,11 +531,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Under standard ACOG guidelines, the first trimester runs through 13 weeks 6 days, and the second trimester begins at 14 weeks 0 days.",
       },
-      {
-        question: "When does the third trimester start, and how many weeks is full term?",
-        answer:
-          "The third trimester begins at week 28 (about month 7), while a standard full-term pregnancy calculation spans 40 weeks (280 days, or roughly 9 calendar months and 1 week).",
-      },
     ],
     references: [
       {
@@ -631,11 +586,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         question: "Why does the calculation start from my last period instead of conception?",
         answer:
           "Because the exact day of ovulation and fertilization is rarely known with certainty, whereas most patients remember the first day of their last menstrual period.",
-      },
-      {
-        question: "How many days are in a standard pregnancy due date calculation?",
-        answer:
-          "Standard clinical dating adds 280 days (40 weeks) from the first day of your last menstrual period for a 28-day cycle, then shifts the estimate if your typical cycle is between 21 and 35 days.",
       },
     ],
     references: [
@@ -695,11 +645,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "100% represents reaching 40 weeks (280 days). Healthy deliveries commonly occur anywhere between 37 weeks and 41+ weeks.",
       },
-      {
-        question: "How do I check what trimester I am in and how many days are left?",
-        answer:
-          "Enter your Last Menstrual Period or confirmed Due Date to see your exact estimated gestational weeks and days, total days pregnant, current trimester, and days remaining until 40 weeks.",
-      },
     ],
     references: [
       {
@@ -757,11 +702,6 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
         question: "What if my menstrual cycles vary from month to month?",
         answer:
           "Calendar formulas lose accuracy when cycles are irregular. Methods such as LH ovulation predictor kits, cervical mucus tracking, or basal body temperature charting—or consulting a clinician—offer better insight.",
-      },
-      {
-        question: "How many days after my period do I ovulate, and how long is the fertile window?",
-        answer:
-          "Because ovulation typically happens around 14 days before your next period, it falls around cycle day 14 in a 28-day cycle (or cycle length minus 14). The calculator highlights a 6-day estimated fertile window ending on ovulation day.",
       },
     ],
     references: [

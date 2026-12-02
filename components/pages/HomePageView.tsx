@@ -27,7 +27,7 @@ export function HomePageView({ locale = DEFAULT_LOCALE }: HomePageViewProps) {
   const healthPath = localizePath("/health/", locale);
 
   return (
-    <div className="bg-white dark:bg-slate-950">
+    <div className="bg-white">
       <JsonLd data={buildFaqSchema(ui.home.faqs)} />
 
       {/* Hero Section */}

@@ -56,11 +56,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Yes. All inputs accept decimal values and preserve up to four to six decimal places before final formatting.",
       },
-      {
-        question: "What is the formula for calculating a percentage of a number?",
-        answer:
-          "Divide the percentage by 100 and multiply by the number: X% of Y = (X / 100) × Y. To find what percentage X is of Y, compute (X / Y) × 100.",
-      },
     ],
     references: [
       {
@@ -116,16 +111,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         question: "Do weighted average weights have to add up to 100?",
         answer:
           "No. Weights can be credits, hours, quantities, or percentages of any positive total, because the formula divides by the actual sum of weights.",
-      },
-      {
-        question: "What is the difference between mean and median?",
-        answer:
-          "The arithmetic mean adds all numbers and divides by how many values you entered, while the median is the middle value when the numbers are sorted—making the median less sensitive to extreme outliers.",
-      },
-      {
-        question: "How do I calculate my test, exam, or semester grade average?",
-        answer:
-          "Use Standard mode when every test or assignment counts equally, or switch to Weighted Average mode to enter each exam or assignment score alongside its syllabus weight or credit hours.",
       },
     ],
     references: [
@@ -191,16 +176,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Calendar months vary between 28 and 31 days. This calculator uses exact calendar month boundaries rather than a fixed 30-day approximation.",
       },
-      {
-        question: "How can I see how many days or months old I am?",
-        answer:
-          "The results card displays your Total Days Lived directly alongside your exact years, completed months, and remaining days. Multiply completed years by 12 and add remaining months for total completed months.",
-      },
-      {
-        question: "Can I calculate my age on a past or future date or birthday?",
-        answer:
-          "Yes. Change 'Calculate Age On Date' from today to any custom date—such as a future birthday or past milestone—to calculate your exact chronological age on that date.",
-      },
     ],
     references: [
       {
@@ -259,11 +234,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Yes. Century and 4-year leap-year rules are applied automatically whenever February 29 falls within the span.",
       },
-      {
-        question: "How do I find 90 days ago, 6 months ahead, or 12 weeks from today?",
-        answer:
-          "Choose Add (+) for future dates or Subtract (−) for past dates, enter 90 in Days, 6 in Months, or 12 in Weeks, and read the resulting calendar date and day of the week immediately.",
-      },
     ],
     references: [
       {
@@ -320,11 +290,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "No. Calculations normalize dates to UTC midnight so 23-hour or 25-hour DST days never skew the day count.",
       },
-      {
-        question: "How do I find how many weeks are between two dates?",
-        answer:
-          "Enter your Start Date and End Date, and the calculator automatically breaks the total calendar days into full 7-day weeks plus remaining days.",
-      },
     ],
     references: [
       {
@@ -376,11 +341,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         question: "Does currency selection convert exchange rates?",
         answer:
           "No. Selecting any of the 156 supported world currencies formats prices with that currency's symbol, decimal standard, and grouping without live FX conversion.",
-      },
-      {
-        question: "How do I calculate 10%, 20%, or 50% off a sale price?",
-        answer:
-          "Enter the item's original price and type 10, 20, or 50 in the discount percentage field. The calculator multiplies Original Price × (Discount % / 100) for your discount amount and subtracts it for the final price.",
       },
     ],
     references: [
@@ -436,11 +396,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "The result reports Breakeven with zero profit, 0% margin, and 0% markup in your selected currency.",
       },
-      {
-        question: "How do I calculate profit percentage and gross profit margin?",
-        answer:
-          "Enter your Cost Price and Selling Price. Profit percentage (markup) divides net profit by cost price, while gross profit margin divides net profit by selling price, multiplied by 100.",
-      },
     ],
     references: [
       {
@@ -495,11 +450,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         question: "How do I check if 16:9 and 1920:1080 are equivalent?",
         answer:
           "Use Compare Two Ratios with A=16, B=9 and C=1920, D=1080. Both equal 1.777778, confirming they are equal.",
-      },
-      {
-        question: "How do I solve a ratio proportion with a missing value?",
-        answer:
-          "Select 'Find Missing Value (A:B = C:X)', enter A, B, and C, and the calculator cross-multiplies X = (B × C) / A while checking equivalent proportions.",
       },
     ],
     references: [
@@ -559,11 +509,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Yes. Enter a minus sign in the numerator (or denominator) and the calculator automatically places the sign in standard form.",
       },
-      {
-        question: "How does the calculator simplify fractions and convert them to decimals?",
-        answer:
-          "After performing addition, subtraction, multiplication, or division, it divides numerator and denominator by their Greatest Common Divisor (GCD) and calculates numerator ÷ denominator for the decimal readout.",
-      },
     ],
     references: [
       {
@@ -620,11 +565,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         answer:
           "Divide the displayed Total Minutes by 60, or use the Time Duration Calculator when measuring between clock start and end times.",
       },
-      {
-        question: "How do I add or subtract two durations of hours and minutes?",
-        answer:
-          "Enter hours and minutes for Time 1 and Time 2 and choose Add (+) or Subtract (−). Everything is summed in minutes first and converted back into hours, minutes, and days.",
-      },
     ],
     references: [
       {
@@ -680,11 +620,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         question: "What happens if start time and end time are identical?",
         answer:
           "The duration is 0h 0m (0 minutes). For a full 24-hour shift, use 24 hours in the Time Calculator.",
-      },
-      {
-        question: "How do I calculate overnight hours worked across midnight?",
-        answer:
-          "Keep 'Allow overnight interval' checked and enter your evening Start Time and morning End Time (such as 22:15 to 06:45). The calculator automatically adds 24 hours across midnight.",
       },
     ],
     references: [
@@ -745,11 +680,6 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
         question: "Why does US gallon differ from Imperial gallon?",
         answer:
           "The United States uses the 231-cubic-inch US gallon (3.785 L), whereas the older UK imperial gallon is 4.546 L. This tool clearly labels US customary volume units.",
-      },
-      {
-        question: "How many pounds are in a kilogram, or inches in a centimeter?",
-        answer:
-          "One kilogram equals approximately 2.204623 pounds (1 lb = 0.45359237 kg), and 1 inch equals exactly 2.54 cm (1 cm ≈ 0.393701 in). Use Weight, Length, or Area tabs above for exact conversions including liters to US gallons and square meters to square feet.",
       },
     ],
     references: [

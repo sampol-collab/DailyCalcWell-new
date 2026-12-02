@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Menu, Search, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleContext";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { CalculatorSearch } from "@/components/search/CalculatorSearch";
 import { trackEvent } from "@/lib/analytics/ga4";
 
@@ -64,13 +63,11 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Zone 3: Language switcher + Theme toggle + Accessible Search button + Mobile Menu toggle */}
+        {/* Zone 3: Language switcher + Accessible Search button + Mobile Menu toggle */}
         <div className="flex items-center gap-2 shrink-0 justify-self-end">
           <div className="hidden sm:block">
             <LanguageSwitcher />
           </div>
-
-          <ThemeToggle />
 
           <button
             type="button"
