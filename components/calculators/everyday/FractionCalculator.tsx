@@ -2,22 +2,33 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateFraction,
   FractionOperation,
   FractionResult,
 } from "@/lib/calculations/everyday";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
-const OPS: { id: FractionOperation; symbol: string; label: string }[] = [
-  { id: "add", symbol: "+", label: "Add" },
-  { id: "subtract", symbol: "−", label: "Subtract" },
-  { id: "multiply", symbol: "×", label: "Multiply" },
-  { id: "divide", symbol: "÷", label: "Divide" },
+const OP_ITEMS: { id: FractionOperation; symbol: string }[] = [
+  { id: "add", symbol: "+" },
+  { id: "subtract", symbol: "−" },
+  { id: "multiply", symbol: "×" },
+  { id: "divide", symbol: "÷" },
 ];
 
 export function FractionCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const c = ui.calculators.fraction;
+
   const [n1, setN1] = useState("3");
   const [d1, setD1] = useState("4");
   const [n2, setN2] = useState("5");
@@ -36,15 +47,27 @@ export function FractionCalculator() {
     nextOp = op
   ) => {
     trackEvent("calculator_used", { calculator: "fraction-calculator" });
-    const pN1 = parseNumberInput(rn1, "First Numerator", { integer: true });
-    const pD1 = parseNumberInput(rd1, "First Denominator", {
+    const pN1 = parseNumberInput(rn1, c.firstNumerator, {
       integer: true,
-      allowZero: false,
+      locale,
+      messages: ui.validation,
     });
-    const pN2 = parseNumberInput(rn2, "Second Numerator", { integer: true });
-    const pD2 = parseNumberInput(rd2, "Second Denominator", {
+    const pD1 = parseNumberInput(rd1, c.firstDenominator, {
       integer: true,
       allowZero: false,
+      locale,
+      messages: ui.validation,
+    });
+    const pN2 = parseNumberInput(rn2, c.secondNumerator, {
+      integer: true,
+      locale,
+      messages: ui.validation,
+    });
+    const pD2 = parseNumberInput(rd2, c.secondDenominator, {
+      integer: true,
+      allowZero: false,
+      locale,
+      messages: ui.validation,
     });
     for (const check of [pN1, pD1, pN2, pD2]) {
       if (!check.ok) {
@@ -67,7 +90,7 @@ export function FractionCalculator() {
       setResult(res);
       trackEvent("calculation_completed", { calculator: "fraction-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid fraction input.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidInput));
       setResult(null);
     }
   };
@@ -81,23 +104,36 @@ export function FractionCalculator() {
     runCalculation("3", "4", "5", "6", "add");
   };
 
+  const decimalFormatted = result
+    ? formatLocalizedNumber(result.decimal, intlLocale, 6)
+    : "";
+
+  const shareText = result
+    ? result.formattedMixed
+      ? formatTemplate(c.shareWithMixedTemplate, {
+          fraction: result.formattedFraction,
+          mixed: result.formattedMixed,
+          decimal: decimalFormatted,
+        })
+      : formatTemplate(c.shareTemplate, {
+          fraction: result.formattedFraction,
+          decimal: decimalFormatted,
+        })
+    : undefined;
+
   return (
     <CalculatorShell
-      title="Fraction Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
-      resultShareText={
-        result
-          ? `Fraction Result: ${result.formattedFraction}${result.formattedMixed ? ` (Mixed: ${result.formattedMixed})` : ""} · Decimal: ${result.decimal}`
-          : undefined
-      }
+      resultShareText={shareText}
       resultSlot={
         result && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 tabular-nums">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Simplified Result
+                {c.simplifiedResult}
               </p>
               <p className="text-3xl font-bold text-slate-900">
                 {result.formattedFraction}
@@ -105,18 +141,18 @@ export function FractionCalculator() {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Mixed Number
+                {c.mixedNumber}
               </p>
               <p className="text-2xl font-bold text-slate-900">
-                {result.formattedMixed ?? "Not applicable"}
+                {result.formattedMixed ?? c.notApplicable}
               </p>
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Decimal Equivalent
+                {c.decimalEquivalent}
               </p>
               <p className="text-2xl font-bold text-slate-900">
-                {result.decimal}
+                {decimalFormatted}
               </p>
             </div>
           </div>
@@ -130,12 +166,12 @@ export function FractionCalculator() {
             htmlFor="frac-n1"
             className="block text-xs font-semibold text-slate-700"
           >
-            First Numerator
+            {c.firstNumerator}
           </label>
           <input
             id="frac-n1"
-            type="number"
-            step="1"
+            type="text"
+            inputMode="decimal"
             value={n1}
             onChange={(e) => {
               setN1(e.target.value);
@@ -148,12 +184,12 @@ export function FractionCalculator() {
             htmlFor="frac-d1"
             className="block text-xs font-semibold text-slate-700"
           >
-            First Denominator
+            {c.firstDenominator}
           </label>
           <input
             id="frac-d1"
-            type="number"
-            step="1"
+            type="text"
+            inputMode="decimal"
             value={d1}
             onChange={(e) => {
               setD1(e.target.value);
@@ -165,13 +201,15 @@ export function FractionCalculator() {
 
         {/* Operator */}
         <div className="sm:col-span-3 flex flex-wrap sm:flex-col items-center justify-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Operator</span>
+          <span className="text-xs font-semibold text-slate-600">
+            {c.operatorLabel}
+          </span>
           <div className="grid grid-cols-4 sm:grid-cols-2 gap-1.5">
-            {OPS.map((item) => (
+            {OP_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                aria-label={item.label}
+                aria-label={c.ops[item.id]}
                 onClick={() => {
                   setOp(item.id);
                   runCalculation(n1, d1, n2, d2, item.id);
@@ -194,12 +232,12 @@ export function FractionCalculator() {
             htmlFor="frac-n2"
             className="block text-xs font-semibold text-slate-700"
           >
-            Second Numerator
+            {c.secondNumerator}
           </label>
           <input
             id="frac-n2"
-            type="number"
-            step="1"
+            type="text"
+            inputMode="decimal"
             value={n2}
             onChange={(e) => {
               setN2(e.target.value);
@@ -212,12 +250,12 @@ export function FractionCalculator() {
             htmlFor="frac-d2"
             className="block text-xs font-semibold text-slate-700"
           >
-            Second Denominator
+            {c.secondDenominator}
           </label>
           <input
             id="frac-d2"
-            type="number"
-            step="1"
+            type="text"
+            inputMode="decimal"
             value={d2}
             onChange={(e) => {
               setD2(e.target.value);

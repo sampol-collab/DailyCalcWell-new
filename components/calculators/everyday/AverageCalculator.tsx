@@ -3,16 +3,27 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   AverageResult,
   calculateArithmeticAverage,
   calculateWeightedAverage,
   WeightedAverageResult,
 } from "@/lib/calculations/everyday";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function AverageCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const c = ui.calculators.average;
+
   const [mode, setMode] = useState<"standard" | "weighted">("standard");
   const [numbers, setNumbers] = useState<string[]>(["84", "91", "78", "87"]);
   const [weightedRows, setWeightedRows] = useState<
@@ -41,7 +52,11 @@ export function AverageCalculator() {
     const parsed: number[] = [];
     for (let i = 0; i < list.length; i++) {
       if (list[i].trim() === "") continue;
-      const outcome = parseNumberInput(list[i], `Value #${i + 1}`);
+      const outcome = parseNumberInput(
+        list[i],
+        formatTemplate(c.valueValidation, { n: i + 1 }),
+        { locale, messages: ui.validation }
+      );
       if (!outcome.ok) {
         setError(outcome.error);
         setStdResult(null);
@@ -55,7 +70,7 @@ export function AverageCalculator() {
       setStdResult(res);
       trackEvent("calculation_completed", { calculator: "average-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to calculate average.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.errStandard));
       setStdResult(null);
     }
   };
@@ -65,15 +80,21 @@ export function AverageCalculator() {
     const items: { value: number; weight: number }[] = [];
     for (let i = 0; i < rows.length; i++) {
       if (rows[i].value.trim() === "" && rows[i].weight.trim() === "") continue;
-      const v = parseNumberInput(rows[i].value, `Row ${i + 1} Value`);
+      const v = parseNumberInput(
+        rows[i].value,
+        formatTemplate(c.rowValueValidation, { n: i + 1 }),
+        { locale, messages: ui.validation }
+      );
       if (!v.ok) {
         setError(v.error);
         setWeightedResult(null);
         return;
       }
-      const w = parseNumberInput(rows[i].weight, `Row ${i + 1} Weight`, {
-        allowNegative: false,
-      });
+      const w = parseNumberInput(
+        rows[i].weight,
+        formatTemplate(c.rowWeightValidation, { n: i + 1 }),
+        { allowNegative: false, locale, messages: ui.validation }
+      );
       if (!w.ok) {
         setError(w.error);
         setWeightedResult(null);
@@ -87,9 +108,7 @@ export function AverageCalculator() {
       setWeightedResult(res);
       trackEvent("calculation_completed", { calculator: "average-calculator" });
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to calculate weighted average."
-      );
+      setError(formatCalculationError(err, ui.calculators.errors, c.errWeighted));
       setWeightedResult(null);
     }
   };
@@ -114,14 +133,22 @@ export function AverageCalculator() {
 
   const shareText =
     mode === "standard" && stdResult
-      ? `Arithmetic Mean: ${stdResult.mean} (Count: ${stdResult.count}, Sum: ${stdResult.sum}, Median: ${stdResult.median})`
+      ? formatTemplate(c.shareStandard, {
+          mean: formatLocalizedNumber(stdResult.mean, intlLocale, 6),
+          count: formatLocalizedNumber(stdResult.count, intlLocale, 0),
+          sum: formatLocalizedNumber(stdResult.sum, intlLocale, 6),
+          median: formatLocalizedNumber(stdResult.median, intlLocale, 6),
+        })
       : mode === "weighted" && weightedResult
-        ? `Weighted Average: ${weightedResult.weightedMean} (Total Weight: ${weightedResult.totalWeight})`
+        ? formatTemplate(c.shareWeighted, {
+            mean: formatLocalizedNumber(weightedResult.weightedMean, intlLocale, 6),
+            totalWeight: formatLocalizedNumber(weightedResult.totalWeight, intlLocale, 6),
+          })
         : undefined;
 
   return (
     <CalculatorShell
-      title="Average Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => (mode === "standard" ? runStandard() : runWeighted())}
@@ -130,44 +157,58 @@ export function AverageCalculator() {
         mode === "standard" && stdResult ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 tabular-nums">
             <div className="col-span-2 sm:col-span-1">
-              <p className="text-xs font-semibold text-slate-600">Arithmetic Mean</p>
-              <p className="text-3xl font-bold text-slate-900">{stdResult.mean}</p>
+              <p className="text-xs font-semibold text-slate-600">{c.arithmeticMean}</p>
+              <p className="text-3xl font-bold text-slate-900">
+                {formatLocalizedNumber(stdResult.mean, intlLocale, 6)}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-600">Median</p>
-              <p className="text-xl font-bold text-slate-900">{stdResult.median}</p>
+              <p className="text-xs font-semibold text-slate-600">{c.median}</p>
+              <p className="text-xl font-bold text-slate-900">
+                {formatLocalizedNumber(stdResult.median, intlLocale, 6)}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-600">Sum ({stdResult.count} items)</p>
-              <p className="text-xl font-bold text-slate-900">{stdResult.sum}</p>
+              <p className="text-xs font-semibold text-slate-600">
+                {formatTemplate(c.sumWithCount, {
+                  count: formatLocalizedNumber(stdResult.count, intlLocale, 0),
+                })}
+              </p>
+              <p className="text-xl font-bold text-slate-900">
+                {formatLocalizedNumber(stdResult.sum, intlLocale, 6)}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-600">Minimum</p>
-              <p className="text-base font-semibold text-slate-800">{stdResult.min}</p>
+              <p className="text-xs font-semibold text-slate-600">{c.minimum}</p>
+              <p className="text-base font-semibold text-slate-800">
+                {formatLocalizedNumber(stdResult.min, intlLocale, 6)}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-600">Maximum</p>
-              <p className="text-base font-semibold text-slate-800">{stdResult.max}</p>
+              <p className="text-xs font-semibold text-slate-600">{c.maximum}</p>
+              <p className="text-base font-semibold text-slate-800">
+                {formatLocalizedNumber(stdResult.max, intlLocale, 6)}
+              </p>
             </div>
           </div>
         ) : mode === "weighted" && weightedResult ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 tabular-nums">
             <div>
-              <p className="text-xs font-semibold text-slate-600">Weighted Average</p>
+              <p className="text-xs font-semibold text-slate-600">{c.weightedAverage}</p>
               <p className="text-3xl font-bold text-slate-900">
-                {weightedResult.weightedMean}
+                {formatLocalizedNumber(weightedResult.weightedMean, intlLocale, 6)}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-600">Weighted Sum</p>
+              <p className="text-xs font-semibold text-slate-600">{c.weightedSum}</p>
               <p className="text-xl font-bold text-slate-900">
-                {weightedResult.weightedSum}
+                {formatLocalizedNumber(weightedResult.weightedSum, intlLocale, 6)}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-600">Total Weight</p>
+              <p className="text-xs font-semibold text-slate-600">{c.totalWeight}</p>
               <p className="text-xl font-bold text-slate-900">
-                {weightedResult.totalWeight}
+                {formatLocalizedNumber(weightedResult.totalWeight, intlLocale, 6)}
               </p>
             </div>
           </div>
@@ -187,7 +228,7 @@ export function AverageCalculator() {
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          Arithmetic Mean
+          {c.arithmeticMode}
         </button>
         <button
           type="button"
@@ -201,7 +242,7 @@ export function AverageCalculator() {
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          Weighted Average
+          {c.weightedMode}
         </button>
       </div>
 
@@ -215,12 +256,12 @@ export function AverageCalculator() {
                     htmlFor={`avg-num-${idx}`}
                     className="block text-xs font-semibold text-slate-700"
                   >
-                    Number {idx + 1}
+                    {formatTemplate(c.numberField, { n: idx + 1 })}
                   </label>
                   <input
                     id={`avg-num-${idx}`}
-                    type="number"
-                    step="any"
+                    type="text"
+                    inputMode="decimal"
                     value={val}
                     onChange={(e) => {
                       const next = [...numbers];
@@ -234,7 +275,7 @@ export function AverageCalculator() {
                 {numbers.length > 2 && (
                   <button
                     type="button"
-                    aria-label={`Remove number ${idx + 1}`}
+                    aria-label={formatTemplate(c.removeNumberAria, { n: idx + 1 })}
                     onClick={() => {
                       const next = numbers.filter((_, i) => i !== idx);
                       setNumbers(next);
@@ -254,7 +295,7 @@ export function AverageCalculator() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-600"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Add Number Field</span>
+            <span>{c.addNumberButton}</span>
           </button>
         </div>
       ) : (
@@ -266,12 +307,12 @@ export function AverageCalculator() {
                   htmlFor={`w-val-${idx}`}
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Value {idx + 1}
+                  {formatTemplate(c.valueField, { n: idx + 1 })}
                 </label>
                 <input
                   id={`w-val-${idx}`}
-                  type="number"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   value={row.value}
                   onChange={(e) => {
                     const next = weightedRows.map((r, i) =>
@@ -288,13 +329,12 @@ export function AverageCalculator() {
                   htmlFor={`w-wt-${idx}`}
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Weight {idx + 1}
+                  {formatTemplate(c.weightField, { n: idx + 1 })}
                 </label>
                 <input
                   id={`w-wt-${idx}`}
-                  type="number"
-                  step="any"
-                  min="0"
+                  type="text"
+                  inputMode="decimal"
                   value={row.weight}
                   onChange={(e) => {
                     const next = weightedRows.map((r, i) =>
@@ -310,7 +350,7 @@ export function AverageCalculator() {
                 {weightedRows.length > 2 && (
                   <button
                     type="button"
-                    aria-label={`Remove weighted row ${idx + 1}`}
+                    aria-label={formatTemplate(c.removeRowAria, { n: idx + 1 })}
                     onClick={() => {
                       const next = weightedRows.filter((_, i) => i !== idx);
                       setWeightedRows(next);
@@ -332,7 +372,7 @@ export function AverageCalculator() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-600"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Add Weighted Row</span>
+            <span>{c.addRowButton}</span>
           </button>
         </div>
       )}

@@ -2,23 +2,36 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { trackEvent } from "@/lib/analytics/ga4";
 import {
   calculateDaysBetween,
   DaysBetweenResult,
 } from "@/lib/calculations/everyday";
-import { parseISODateUTC } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseISODateUTC,
+} from "@/lib/validation/inputs";
 
 export function DaysBetweenDatesCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.daysBetweenDates;
+
   const [startDate, setStartDate] = useState("2026-01-01");
   const [endDate, setEndDate] = useState("2026-12-31");
   const [includeEndDate, setIncludeEndDate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DaysBetweenResult | null>(() => {
-    const s = parseISODateUTC("2026-01-01", "Start date");
-    const e = parseISODateUTC("2026-12-31", "End date");
-    return s.ok && e.ok ? calculateDaysBetween(s.value, e.value, false) : null;
+    const start = parseISODateUTC("2026-01-01", c.startDateLabel, ui.validation);
+    const end = parseISODateUTC("2026-12-31", c.endDateLabel, ui.validation);
+    return start.ok && end.ok
+      ? calculateDaysBetween(start.value, end.value, false)
+      : null;
   });
 
   const runCalculation = (
@@ -29,19 +42,19 @@ export function DaysBetweenDatesCalculator() {
     trackEvent("calculator_used", {
       calculator: "days-between-dates-calculator",
     });
-    const s = parseISODateUTC(nextStart, "Start date");
-    if (!s.ok) {
-      setError(s.error);
+    const start = parseISODateUTC(nextStart, c.startDateLabel, ui.validation);
+    if (!start.ok) {
+      setError(start.error);
       setResult(null);
       return;
     }
-    const e = parseISODateUTC(nextEnd, "End date");
-    if (!e.ok) {
-      setError(e.error);
+    const end = parseISODateUTC(nextEnd, c.endDateLabel, ui.validation);
+    if (!end.ok) {
+      setError(end.error);
       setResult(null);
       return;
     }
-    const res = calculateDaysBetween(s.value, e.value, nextInc);
+    const res = calculateDaysBetween(start.value, end.value, nextInc);
     setError(null);
     setResult(res);
     trackEvent("calculation_completed", {
@@ -56,15 +69,29 @@ export function DaysBetweenDatesCalculator() {
     runCalculation("2026-01-01", "2026-12-31", false);
   };
 
+  const totalDaysFormatted = result
+    ? formatLocalizedNumber(result.totalDays, intlLocale, 0)
+    : "";
+  const weeksFormatted = result
+    ? formatLocalizedNumber(result.weeks, intlLocale, 0)
+    : "";
+  const remDaysFormatted = result
+    ? formatLocalizedNumber(result.remainingDays, intlLocale, 0)
+    : "";
+
   return (
     <CalculatorShell
-      title="Days Between Dates Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Difference: ${result.totalDays} days (${result.weeks} weeks, ${result.remainingDays} days).`
+          ? formatTemplate(c.shareTemplate, {
+              totalDays: totalDaysFormatted,
+              weeks: weeksFormatted,
+              days: remDaysFormatted,
+            })
           : undefined
       }
       resultSlot={
@@ -72,33 +99,34 @@ export function DaysBetweenDatesCalculator() {
           <div className="space-y-3 tabular-nums">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Total Calendar Span
+                {c.totalSpanHeading}
               </p>
               <p className="text-3xl font-bold text-slate-900">
-                {result.totalDays.toLocaleString("en-US")} days
+                {totalDaysFormatted} {s.daysUnit}
               </p>
               <p className="mt-1 text-sm font-medium text-slate-700">
-                {result.weeks} weeks and {result.remainingDays} days
+                {formatTemplate(c.weeksAndDays, {
+                  weeks: weeksFormatted,
+                  days: remDaysFormatted,
+                })}
               </p>
             </div>
             <div className="grid grid-cols-2 gap-4 border-t border-sky-200 pt-3 text-sm">
               <div>
-                <span className="text-slate-600">Approx. Months: </span>
+                <span className="text-slate-600">{c.approxMonths} </span>
                 <span className="font-semibold text-slate-900">
-                  {result.approximateMonths}
+                  {formatLocalizedNumber(result.approximateMonths, intlLocale, 2)}
                 </span>
               </div>
               <div>
-                <span className="text-slate-600">Approx. Years: </span>
+                <span className="text-slate-600">{c.approxYears} </span>
                 <span className="font-semibold text-slate-900">
-                  {result.approximateYears}
+                  {formatLocalizedNumber(result.approximateYears, intlLocale, 2)}
                 </span>
               </div>
             </div>
             {result.reversedOrder && (
-              <p className="text-xs text-slate-600">
-                Note: End date is earlier than start date; absolute duration is shown.
-              </p>
+              <p className="text-xs text-slate-600">{c.reversedNote}</p>
             )}
           </div>
         )
@@ -110,11 +138,11 @@ export function DaysBetweenDatesCalculator() {
             htmlFor="dbd-start"
             className="block text-sm font-semibold text-slate-800"
           >
-            Start Date
+            {c.startDateLabel}
           </label>
           <DatePicker
             id="dbd-start"
-            ariaLabel="Start Date"
+            ariaLabel={c.startDateLabel}
             value={startDate}
             minYear={1900}
             maxYear={2100}
@@ -129,11 +157,11 @@ export function DaysBetweenDatesCalculator() {
             htmlFor="dbd-end"
             className="block text-sm font-semibold text-slate-800"
           >
-            End Date
+            {c.endDateLabel}
           </label>
           <DatePicker
             id="dbd-end"
-            ariaLabel="End Date"
+            ariaLabel={c.endDateLabel}
             value={endDate}
             minYear={1900}
             maxYear={2100}
@@ -155,7 +183,7 @@ export function DaysBetweenDatesCalculator() {
           }}
           className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-600"
         />
-        <span>Include end date (+1 day)</span>
+        <span>{c.includeEndDate}</span>
       </label>
     </CalculatorShell>
   );

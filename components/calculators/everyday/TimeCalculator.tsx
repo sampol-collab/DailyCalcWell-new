@@ -2,14 +2,25 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
 import {
   calculateTimeArithmetic,
   TimeArithmeticResult,
 } from "@/lib/calculations/everyday";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function TimeCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.time;
+
   const [h1, setH1] = useState("4");
   const [m1, setM1] = useState("45");
   const [h2, setH2] = useState("3");
@@ -28,21 +39,29 @@ export function TimeCalculator() {
     nextOp = op
   ) => {
     trackEvent("calculator_used", { calculator: "time-calculator" });
-    const ph1 = parseNumberInput(rh1 === "" ? "0" : rh1, "First Hours", {
+    const ph1 = parseNumberInput(rh1 === "" ? "0" : rh1, c.time1Hours, {
       allowNegative: false,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
-    const pm1 = parseNumberInput(rm1 === "" ? "0" : rm1, "First Minutes", {
+    const pm1 = parseNumberInput(rm1 === "" ? "0" : rm1, c.time1Minutes, {
       allowNegative: false,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
-    const ph2 = parseNumberInput(rh2 === "" ? "0" : rh2, "Second Hours", {
+    const ph2 = parseNumberInput(rh2 === "" ? "0" : rh2, c.time2Hours, {
       allowNegative: false,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
-    const pm2 = parseNumberInput(rm2 === "" ? "0" : rm2, "Second Minutes", {
+    const pm2 = parseNumberInput(rm2 === "" ? "0" : rm2, c.time2Minutes, {
       allowNegative: false,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
     for (const check of [ph1, pm1, ph2, pm2]) {
       if (!check.ok) {
@@ -74,15 +93,25 @@ export function TimeCalculator() {
     runCalculation("4", "45", "3", "35", "add");
   };
 
+  const formattedDuration = result
+    ? `${result.isNegative ? "-" : ""}${formatLocalizedNumber(result.hours, intlLocale, 0)}${s.hoursShort} ${formatLocalizedNumber(result.minutes, intlLocale, 0)}${s.minutesShort}`
+    : "";
+  const formattedTotalMinutes = result
+    ? formatLocalizedNumber(result.totalMinutes, intlLocale, 0)
+    : "";
+
   return (
     <CalculatorShell
-      title="Time Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Time Total: ${result.formatted} (${result.totalMinutes} minutes)`
+          ? formatTemplate(c.shareTemplate, {
+              formatted: formattedDuration,
+              totalMinutes: formattedTotalMinutes,
+            })
           : undefined
       }
       resultSlot={
@@ -90,26 +119,26 @@ export function TimeCalculator() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 tabular-nums">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Resulting Time
+                {c.resultingTime}
               </p>
               <p className="text-3xl font-bold text-slate-900">
-                {result.formatted}
+                {formattedDuration}
               </p>
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Total Minutes
+                {c.totalMinutes}
               </p>
               <p className="text-xl font-bold text-slate-900">
-                {result.totalMinutes} mins
+                {formattedTotalMinutes} {s.minutesUnit}
               </p>
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Days Equivalent
+                {c.daysEquivalent}
               </p>
               <p className="text-xl font-bold text-slate-900">
-                {result.daysEquivalent} days
+                {formatLocalizedNumber(result.daysEquivalent, intlLocale, 2)} {s.daysUnit}
               </p>
             </div>
           </div>
@@ -129,7 +158,7 @@ export function TimeCalculator() {
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          Add (+)
+          {c.addOption}
         </button>
         <button
           type="button"
@@ -143,20 +172,19 @@ export function TimeCalculator() {
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          Subtract (−)
+          {c.subtractOption}
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div>
           <label htmlFor="tc-h1" className="block text-xs font-semibold text-slate-700">
-            Time 1 Hours
+            {c.time1Hours}
           </label>
           <input
             id="tc-h1"
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={h1}
             onChange={(e) => {
               setH1(e.target.value);
@@ -167,13 +195,12 @@ export function TimeCalculator() {
         </div>
         <div>
           <label htmlFor="tc-m1" className="block text-xs font-semibold text-slate-700">
-            Time 1 Minutes
+            {c.time1Minutes}
           </label>
           <input
             id="tc-m1"
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={m1}
             onChange={(e) => {
               setM1(e.target.value);
@@ -184,13 +211,12 @@ export function TimeCalculator() {
         </div>
         <div>
           <label htmlFor="tc-h2" className="block text-xs font-semibold text-slate-700">
-            Time 2 Hours
+            {c.time2Hours}
           </label>
           <input
             id="tc-h2"
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={h2}
             onChange={(e) => {
               setH2(e.target.value);
@@ -201,13 +227,12 @@ export function TimeCalculator() {
         </div>
         <div>
           <label htmlFor="tc-m2" className="block text-xs font-semibold text-slate-700">
-            Time 2 Minutes
+            {c.time2Minutes}
           </label>
           <input
             id="tc-m2"
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={m2}
             onChange={(e) => {
               setM2(e.target.value);

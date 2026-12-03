@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateProteinIntake,
   poundsToKg,
@@ -10,16 +12,21 @@ import {
   ProteinResult,
   UnitSystem,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
-const GOALS: { id: ProteinGoal; label: string }[] = [
-  { id: "general", label: "General Adult Baseline (0.8–1.0 g/kg)" },
-  { id: "active", label: "Active Fitness (1.2–1.5 g/kg)" },
-  { id: "endurance", label: "Endurance Training (1.2–1.6 g/kg)" },
-  { id: "strength", label: "Strength & Resistance Training (1.6–2.0 g/kg)" },
-];
+const GOAL_IDS: ProteinGoal[] = ["general", "active", "endurance", "strength"];
 
 export function ProteinCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.protein;
+
   const [unit, setUnit] = useState<UnitSystem>("metric");
   const [weight, setWeight] = useState("70");
   const [goal, setGoal] = useState<ProteinGoal>("active");
@@ -30,10 +37,16 @@ export function ProteinCalculator() {
 
   const runCalculation = (nUnit = unit, nWt = weight, nGoal = goal) => {
     trackEvent("calculator_used", { calculator: "protein-calculator" });
+    const wtUnit = nUnit === "metric" ? "kg" : "lb";
     const parsed = parseNumberInput(
       nWt,
-      `Weight (${nUnit === "metric" ? "kg" : "lb"})`,
-      { min: nUnit === "metric" ? 20 : 44, max: nUnit === "metric" ? 350 : 770 }
+      formatTemplate(c.weightValidation, { unit: wtUnit }),
+      {
+        min: nUnit === "metric" ? 20 : 44,
+        max: nUnit === "metric" ? 350 : 770,
+        locale,
+        messages: ui.validation,
+      }
     );
     if (!parsed.ok) {
       setError(parsed.error);
@@ -47,7 +60,7 @@ export function ProteinCalculator() {
       setResult(res);
       trackEvent("calculation_completed", { calculator: "protein-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -58,40 +71,55 @@ export function ProteinCalculator() {
     runCalculation(unit, unit === "metric" ? "70" : "154", "active");
   };
 
+  const minFormatted = result
+    ? formatLocalizedNumber(result.minGramsPerDay, intlLocale, 0)
+    : "";
+  const maxFormatted = result
+    ? formatLocalizedNumber(result.maxGramsPerDay, intlLocale, 0)
+    : "";
+  const midpointFormatted = result
+    ? formatLocalizedNumber(result.midpointGramsPerDay, intlLocale, 0)
+    : "";
+  const wtUnit = unit === "metric" ? "kg" : "lb";
+
   return (
     <CalculatorShell
-      title="Protein Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Estimated Daily Protein Range: ${result.minGramsPerDay}–${result.maxGramsPerDay} g/day (${result.gramsPerKgRange}).`
+          ? formatTemplate(c.shareTemplate, {
+              min: minFormatted,
+              max: maxFormatted,
+              range: result.gramsPerKgRange,
+            })
           : undefined
       }
       resultSlot={
         result && (
           <div className="space-y-2 tabular-nums">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Estimated Daily Protein Range
+              {c.resultHeading}
             </p>
             <p className="text-3xl font-bold text-slate-900">
-              {result.minGramsPerDay}–{result.maxGramsPerDay} g / day
+              {minFormatted}–{maxFormatted} {c.gramsPerDayUnit}
             </p>
             <p className="text-sm text-slate-700">
-              Midpoint: {result.midpointGramsPerDay} g/day · Range factor:{" "}
-              {result.gramsPerKgRange}
+              {formatTemplate(c.midpointRangeLine, {
+                midpoint: midpointFormatted,
+                range: result.gramsPerKgRange,
+              })}
             </p>
-            <p className="text-xs text-slate-600">
-              General reference estimate only; individual requirements vary by age, health status, and clinical guidance.
-            </p>
+            <p className="text-xs text-slate-600">{c.disclaimer}</p>
           </div>
         )
       }
     >
       <div>
         <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Units
+          {s.unitsLabel}
         </span>
         <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
           {(["metric", "imperial"] as const).map((u) => (
@@ -110,7 +138,7 @@ export function ProteinCalculator() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {u === "metric" ? "Metric (kg)" : "Imperial (lb)"}
+              {u === "metric" ? s.metricKg : s.imperialLb}
             </button>
           ))}
         </div>
@@ -119,12 +147,12 @@ export function ProteinCalculator() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="prot-wt" className="block text-sm font-semibold text-slate-800">
-            Body Weight ({unit === "metric" ? "kg" : "lb"})
+            {formatTemplate(c.bodyWeightLabel, { unit: wtUnit })}
           </label>
           <input
             id="prot-wt"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={weight}
             onChange={(e) => {
               setWeight(e.target.value);
@@ -135,7 +163,7 @@ export function ProteinCalculator() {
         </div>
         <div>
           <label htmlFor="prot-goal" className="block text-sm font-semibold text-slate-800">
-            Activity or Fitness Goal
+            {c.goalLabel}
           </label>
           <select
             id="prot-goal"
@@ -147,9 +175,9 @@ export function ProteinCalculator() {
             }}
             className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
           >
-            {GOALS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
+            {GOAL_IDS.map((goalId) => (
+              <option key={goalId} value={goalId}>
+                {c.goals[goalId]}
               </option>
             ))}
           </select>

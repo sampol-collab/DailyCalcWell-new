@@ -1,4 +1,10 @@
 import { Locale } from "./config";
+import {
+  CALCULATORS_UI_DICTIONARIES,
+  type CalculatorsUiDictionary,
+} from "./calculators-ui";
+import { VALIDATION_UI_DICTIONARIES } from "./validation-ui";
+import type { ValidationMessages } from "../validation/inputs";
 
 export interface UiDictionary {
   siteTagline: string;
@@ -13,6 +19,8 @@ export interface UiDictionary {
     language: string;
     openMenu: string;
     closeMenu: string;
+    primaryNavAriaLabel: string;
+    mobileNavAriaLabel: string;
   };
   search: {
     placeholder: string;
@@ -23,6 +31,7 @@ export interface UiDictionary {
     noMatchesTry: string;
     or: string;
     clearQuery: string;
+    resultsAriaLabel: string;
   };
   footer: {
     blurb: string;
@@ -67,6 +76,9 @@ export interface UiDictionary {
     prevMonth: string;
     nextMonth: string;
     chooseDate: string;
+    isoFormatLabel: string;
+    monthLabel: string;
+    yearLabel: string;
     months: string[];
     weekdays: string[];
   };
@@ -80,6 +92,7 @@ export interface UiDictionary {
     copyUnsupported: string;
     shareCopied: string;
     shareUnavailable: string;
+    interactiveToolAriaLabel: string;
   };
   calculatorLayout: {
     editorialTeam: string;
@@ -250,9 +263,13 @@ export interface UiDictionary {
       browseHealth: string;
     };
   };
+  validation: ValidationMessages;
+  calculators: CalculatorsUiDictionary;
 }
 
 const EN_UI: UiDictionary = {
+  validation: VALIDATION_UI_DICTIONARIES.en,
+  calculators: CALCULATORS_UI_DICTIONARIES.en,
   siteTagline:
     "Free Online Everyday & Health Calculators Worldwide",
   skipToContent: "Skip to main content",
@@ -266,6 +283,8 @@ const EN_UI: UiDictionary = {
     language: "Language",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
+    primaryNavAriaLabel: "Primary navigation",
+    mobileNavAriaLabel: "Mobile navigation",
   },
   search: {
     placeholder:
@@ -277,6 +296,7 @@ const EN_UI: UiDictionary = {
     noMatchesTry: "Try",
     or: "or",
     clearQuery: "Clear search query",
+    resultsAriaLabel: "Calculator search results",
   },
   footer: {
     blurb:
@@ -329,6 +349,9 @@ const EN_UI: UiDictionary = {
     prevMonth: "Previous month",
     nextMonth: "Next month",
     chooseDate: "Choose date",
+    isoFormatLabel: "YYYY-MM-DD",
+    monthLabel: "Month",
+    yearLabel: "Year",
     months: [
       "January",
       "February",
@@ -355,6 +378,7 @@ const EN_UI: UiDictionary = {
     copyUnsupported: "Copy not supported in this browser.",
     shareCopied: "Result & page link copied to clipboard.",
     shareUnavailable: "Sharing is unavailable on this browser.",
+    interactiveToolAriaLabel: "{title} interactive tool",
   },
   calculatorLayout: {
     editorialTeam: "DailyCalcWell Editorial Team",
@@ -468,13 +492,13 @@ const EN_UI: UiDictionary = {
         "Learn about DailyCalcWell, our mission to provide accurate everyday and health calculators worldwide, and our commitment to privacy.",
       title: "About DailyCalcWell",
       lead:
-        "DailyCalcWell is an independent online calculator platform focused on two clear areas: Everyday Calculators and Health Calculators. Our goal is to make routine math, date planning, unit conversions, and foundational health estimates straightforward, transparent, and accessible on any device.",
+        "DailyCalcWell is an independent online calculator platform focused on two clear areas: Everyday Calculators (12 tools) and Health Calculators (12 tools). Our goal is to make routine math, calendar planning, unit conversions, and foundational health estimates straightforward, transparent, and private on any device.",
       globalHeading: "Built for Visitors Worldwide",
       globalBody:
-        "People around the world often encounter calculators locked to a single measurement system, currency, or language. DailyCalcWell tools support both metric units (kilograms, centimetres, litres, Celsius) and imperial units (pounds, feet, inches, fluid ounces, Fahrenheit), as well as 156 ISO-4217 world currencies.",
-      transparencyHeading: "Transparency & Formula Accuracy",
+        "People around the world often encounter calculators locked to a single measurement system, currency, or format. DailyCalcWell tools support both metric units (kilograms, centimetres, litres, Celsius) and imperial or US customary units (pounds, feet, inches, fluid ounces, Fahrenheit), as well as 156 ISO-4217 world currencies with browser-native formatting.",
+      transparencyHeading: "Transparency, Formulas & Privacy",
       transparencyBody:
-        "Rather than displaying a black-box result, every calculator page explains the underlying formula, step-by-step calculation logic, a worked example, and key limitations. Health tools reference publicly recognized equations and institutional publications from bodies such as the World Health Organization (WHO), CDC, NIH, and ACOG.",
+        "Rather than displaying a black-box result, every calculator page documents the underlying equation—including NIST/SI conversion constants, base-60 time arithmetic, WHO/CDC adult BMI thresholds, the 1990 Mifflin-St Jeor resting energy equation, the U.S. Navy circumference formula, Devine/Robinson/Miller/Hamwi reference weight equations, and ACOG 280-day gestational assumptions—alongside a worked example and clear limitations. All calculations execute locally in your browser without transmitting personal figures to a backend database.",
       publisherHeading: "Publisher Details",
       operatedBy: "Operated by:",
       contactEmail: "Contact Email:",
@@ -612,23 +636,23 @@ const EN_UI: UiDictionary = {
       seoDescription:
         "Learn how DailyCalcWell verifies formulas, cites reputable health and mathematical sources, and maintains transparent editorial standards.",
       title: "Editorial Policy",
-      bylinePrefix: "DailyCalcWell Editorial Team · Last reviewed:",
+      bylinePrefix: "DailyCalcWell Editorial Team · Last reviewed: 2026-12-03 ·",
       sections: [
         {
-          heading: "1. Formula Selection & Credible Sources",
-          body: "Every calculator published on DailyCalcWell is built around clearly documented mathematical or clinical equations, referencing public institutional publications including the WHO, CDC, NIH, ACOG, National Academies, NHS, and NIST.",
+          heading: "1. Formula Selection & Primary References",
+          body: "Every calculator published on DailyCalcWell implements clearly named, publicly documented mathematical or clinical equations. Everyday tools use standard arithmetic, Euclidean GCD reduction, base-60 time rules, NIST SI conversion constants, and ISO-4217 currency formatting. Health tools reference established equations and institutional guidelines including WHO/CDC adult BMI cutoffs, the Mifflin-St Jeor equation (1990), Devine/Robinson/Miller/Hamwi equations, the U.S. Navy circumference method, National Academies dietary reference intakes, and ACOG/NHS 280-day gestational estimates.",
         },
         {
           heading: "2. Transparency of Assumptions & Limitations",
-          body: "Statistical equations always carry assumptions and error margins. Every DailyCalcWell tool page lists the formula used, a worked numerical example, and clear limitations.",
+          body: "Predictive equations and calendar models always carry error margins and population assumptions. Every DailyCalcWell calculator page lists the exact equations used, a worked numerical example, clear boundary conditions (for instance, adult BMI vs. pediatric percentile charts, non-contraceptive limits on ovulation estimates, and pre-tax defaults on discount tools), and a prominent educational disclaimer on all health pages.",
         },
         {
-          heading: "3. Honest Attribution & Updates",
-          body: "Content is prepared and maintained by the DailyCalcWell Editorial Team without fabricated reviewer profiles. Each calculator page displays its last-reviewed date.",
+          heading: "3. Honest Attribution & Automated Verification",
+          body: "Guides and calculators are maintained by the DailyCalcWell Editorial Team without invented clinical personas, fabricated reviewer credentials, or artificial freshness timestamps. Calculation engines are verified by an automated test suite before builds, and each calculator displays the date its guide or logic was most recently reviewed.",
         },
         {
-          heading: "4. Corrections & Feedback",
-          body: "If you spot an edge case, unit discrepancy, or unclear explanation, notify us via Contact Us. Automated unit tests verify calculation logic before updates deploy.",
+          heading: "4. Reader Feedback & Corrections",
+          body: "We welcome bug reports, edge-case notes, unit-conversion checks, and wording corrections through our Contact Us page or by emailing contact@dailycalcwell.com. Reported calculation errors are investigated and verified against reference cases before updates are published.",
         },
       ],
     },
@@ -683,6 +707,8 @@ const EN_UI: UiDictionary = {
 };
 
 const HI_UI: UiDictionary = {
+  validation: VALIDATION_UI_DICTIONARIES.hi,
+  calculators: CALCULATORS_UI_DICTIONARIES.hi,
   siteTagline:
     "विश्व भर के लिए निःशुल्क दैनिक और स्वास्थ्य कैलकुलेटर",
   skipToContent: "मुख्य सामग्री पर जाएँ",
@@ -696,6 +722,8 @@ const HI_UI: UiDictionary = {
     language: "भाषा",
     openMenu: "नेविगेशन मेनू खोलें",
     closeMenu: "नेविगेशन मेनू बंद करें",
+    primaryNavAriaLabel: "मुख्य नेविगेशन",
+    mobileNavAriaLabel: "मोबाइल नेविगेशन",
   },
   search: {
     placeholder: "कैलकुलेटर खोजें (जैसे BMI, प्रतिशत, उम्र, गर्भावस्था तिथि, छूट)...",
@@ -706,6 +734,7 @@ const HI_UI: UiDictionary = {
     noMatchesTry: "कृपया देखें",
     or: "या",
     clearQuery: "खोज साफ़ करें",
+    resultsAriaLabel: "कैलकुलेटर खोज परिणाम",
   },
   footer: {
     blurb:
@@ -758,6 +787,9 @@ const HI_UI: UiDictionary = {
     prevMonth: "पिछला महीना",
     nextMonth: "अगला महीना",
     chooseDate: "तारीख़ चुनें",
+    isoFormatLabel: "YYYY-MM-DD",
+    monthLabel: "माह",
+    yearLabel: "वर्ष",
     months: [
       "जनवरी",
       "फ़रवरी",
@@ -784,6 +816,7 @@ const HI_UI: UiDictionary = {
     copyUnsupported: "इस ब्राउज़र में कॉपी समर्थित नहीं है।",
     shareCopied: "परिणाम और पेज लिंक कॉपी हो गया।",
     shareUnavailable: "इस ब्राउज़र में शेयर करना उपलब्ध नहीं है।",
+    interactiveToolAriaLabel: "{title} इंटरैक्टिव टूल",
   },
   calculatorLayout: {
     editorialTeam: "DailyCalcWell संपादकीय टीम",
@@ -1112,6 +1145,8 @@ const HI_UI: UiDictionary = {
 };
 
 const ES_UI: UiDictionary = {
+  validation: VALIDATION_UI_DICTIONARIES.es,
+  calculators: CALCULATORS_UI_DICTIONARIES.es,
   siteTagline:
     "Calculadoras en línea gratuitas de uso diario y salud para todo el mundo",
   skipToContent: "Saltar al contenido principal",
@@ -1125,6 +1160,8 @@ const ES_UI: UiDictionary = {
     language: "Idioma",
     openMenu: "Abrir menú de navegación",
     closeMenu: "Cerrar menú de navegación",
+    primaryNavAriaLabel: "Navegación principal",
+    mobileNavAriaLabel: "Navegación móvil",
   },
   search: {
     placeholder:
@@ -1136,6 +1173,7 @@ const ES_UI: UiDictionary = {
     noMatchesTry: "Prueba",
     or: "o",
     clearQuery: "Borrar búsqueda",
+    resultsAriaLabel: "Resultados de búsqueda de calculadoras",
   },
   footer: {
     blurb:
@@ -1188,6 +1226,9 @@ const ES_UI: UiDictionary = {
     prevMonth: "Mes anterior",
     nextMonth: "Mes siguiente",
     chooseDate: "Elegir fecha",
+    isoFormatLabel: "AAAA-MM-DD",
+    monthLabel: "Mes",
+    yearLabel: "Año",
     months: [
       "Enero",
       "Febrero",
@@ -1214,6 +1255,7 @@ const ES_UI: UiDictionary = {
     copyUnsupported: "La copia al portapapeles no es compatible en este navegador.",
     shareCopied: "Resultado y enlace copiados al portapapeles.",
     shareUnavailable: "Compartir no está disponible en este navegador.",
+    interactiveToolAriaLabel: "Herramienta interactiva: {title}",
   },
   calculatorLayout: {
     editorialTeam: "Equipo Editorial de DailyCalcWell",
@@ -1542,6 +1584,8 @@ const ES_UI: UiDictionary = {
 };
 
 const FR_UI: UiDictionary = {
+  validation: VALIDATION_UI_DICTIONARIES.fr,
+  calculators: CALCULATORS_UI_DICTIONARIES.fr,
   siteTagline:
     "Calculatrices en ligne gratuites pour le quotidien et la santé",
   skipToContent: "Aller au contenu principal",
@@ -1555,6 +1599,8 @@ const FR_UI: UiDictionary = {
     language: "Langue",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
+    primaryNavAriaLabel: "Navigation principale",
+    mobileNavAriaLabel: "Navigation mobile",
   },
   search: {
     placeholder:
@@ -1566,6 +1612,7 @@ const FR_UI: UiDictionary = {
     noMatchesTry: "Essayez",
     or: "ou",
     clearQuery: "Effacer la recherche",
+    resultsAriaLabel: "Résultats de recherche de calculatrices",
   },
   footer: {
     blurb:
@@ -1618,6 +1665,9 @@ const FR_UI: UiDictionary = {
     prevMonth: "Mois précédent",
     nextMonth: "Mois suivant",
     chooseDate: "Choisir une date",
+    isoFormatLabel: "AAAA-MM-JJ",
+    monthLabel: "Mois",
+    yearLabel: "Année",
     months: [
       "Janvier",
       "Février",
@@ -1644,6 +1694,7 @@ const FR_UI: UiDictionary = {
     copyUnsupported: "La copie n'est pas prise en charge par ce navigateur.",
     shareCopied: "Résultat et lien copiés.",
     shareUnavailable: "Partage indisponible sur ce navigateur.",
+    interactiveToolAriaLabel: "Outil interactif : {title}",
   },
   calculatorLayout: {
     editorialTeam: "Équipe Éditoriale DailyCalcWell",
@@ -1761,7 +1812,7 @@ const FR_UI: UiDictionary = {
       globalHeading: "Conçu pour un Public International",
       globalBody:
         "Nos outils prennent en charge le système métrique et impérial ainsi que plusieurs devises pour s'adapter aux utilisateurs du monde entier.",
-      transparencyHeading: "Transparencia & Exactitude des Formules",
+      transparencyHeading: "Transparence & Exactitude des Formules",
       transparencyBody:
         "Chaque page présente la formule utilisée, un exemple chiffré et ses limites, en citant l'OMS, le CDC, le NIH et l'ACOG.",
       publisherHeading: "Informations Éditeur",
@@ -1972,6 +2023,8 @@ const FR_UI: UiDictionary = {
 };
 
 const DE_UI: UiDictionary = {
+  validation: VALIDATION_UI_DICTIONARIES.de,
+  calculators: CALCULATORS_UI_DICTIONARIES.de,
   siteTagline:
     "Kostenlose Online-Rechner für Alltag und Gesundheit",
   skipToContent: "Zum Hauptinhalt springen",
@@ -1985,6 +2038,8 @@ const DE_UI: UiDictionary = {
     language: "Sprache",
     openMenu: "Navigationsmenü öffnen",
     closeMenu: "Navigationsmenü schließen",
+    primaryNavAriaLabel: "Hauptnavigation",
+    mobileNavAriaLabel: "Mobile Navigation",
   },
   search: {
     placeholder:
@@ -1996,6 +2051,7 @@ const DE_UI: UiDictionary = {
     noMatchesTry: "Versuchen Sie",
     or: "oder",
     clearQuery: "Suche leeren",
+    resultsAriaLabel: "Rechner-Suchergebnisse",
   },
   footer: {
     blurb:
@@ -2048,6 +2104,9 @@ const DE_UI: UiDictionary = {
     prevMonth: "Vorheriger Monat",
     nextMonth: "Nächster Monat",
     chooseDate: "Datum auswählen",
+    isoFormatLabel: "JJJJ-MM-TT",
+    monthLabel: "Monat",
+    yearLabel: "Jahr",
     months: [
       "Januar",
       "Februar",
@@ -2074,6 +2133,7 @@ const DE_UI: UiDictionary = {
     copyUnsupported: "Kopieren wird von diesem Browser nicht unterstützt.",
     shareCopied: "Ergebnis und Link in die Zwischenablage kopiert.",
     shareUnavailable: "Teilen ist in diesem Browser nicht verfügbar.",
+    interactiveToolAriaLabel: "Interaktives Tool: {title}",
   },
   calculatorLayout: {
     editorialTeam: "DailyCalcWell Redaktion",
@@ -2402,6 +2462,8 @@ const DE_UI: UiDictionary = {
 };
 
 const PT_UI: UiDictionary = {
+  validation: VALIDATION_UI_DICTIONARIES.pt,
+  calculators: CALCULATORS_UI_DICTIONARIES.pt,
   siteTagline:
     "Calculadoras online gratuitas para o dia a dia e saúde",
   skipToContent: "Ir para o conteúdo principal",
@@ -2415,6 +2477,8 @@ const PT_UI: UiDictionary = {
     language: "Idioma",
     openMenu: "Abrir menu",
     closeMenu: "Fechar menu",
+    primaryNavAriaLabel: "Navegação principal",
+    mobileNavAriaLabel: "Navegação móvel",
   },
   search: {
     placeholder:
@@ -2426,6 +2490,7 @@ const PT_UI: UiDictionary = {
     noMatchesTry: "Tente",
     or: "ou",
     clearQuery: "Limpar busca",
+    resultsAriaLabel: "Resultados da busca de calculadoras",
   },
   footer: {
     blurb:
@@ -2478,6 +2543,9 @@ const PT_UI: UiDictionary = {
     prevMonth: "Mês anterior",
     nextMonth: "Próximo mês",
     chooseDate: "Escolher data",
+    isoFormatLabel: "AAAA-MM-DD",
+    monthLabel: "Mês",
+    yearLabel: "Ano",
     months: [
       "Janeiro",
       "Fevereiro",
@@ -2504,6 +2572,7 @@ const PT_UI: UiDictionary = {
     copyUnsupported: "Cópia não suportada neste navegador.",
     shareCopied: "Resultado e link copiados.",
     shareUnavailable: "Compartilhamento indisponível neste navegador.",
+    interactiveToolAriaLabel: "Ferramenta interativa: {title}",
   },
   calculatorLayout: {
     editorialTeam: "Equipe Editorial DailyCalcWell",

@@ -9,6 +9,7 @@ export const metadata = buildPageMetadata({
   description: ui.pages.cookie.seoDescription,
   path: "/cookie-policy/",
   locale: "en",
+  noIndex: true,
 });
 
 export default function CookiePolicyPage() {

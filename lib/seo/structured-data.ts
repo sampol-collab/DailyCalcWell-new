@@ -21,6 +21,15 @@ export interface FaqEntry {
   answer: string;
 }
 
+const OFFER_CURRENCY_BY_LOCALE: Record<Locale, string> = {
+  en: "USD",
+  hi: "INR",
+  es: "EUR",
+  fr: "EUR",
+  de: "EUR",
+  pt: "BRL",
+};
+
 export function buildWebSiteSchema(locale: Locale = DEFAULT_LOCALE) {
   const siteUrl = getSiteUrl();
   const ui = getUiDictionary(locale);
@@ -28,11 +37,15 @@ export function buildWebSiteSchema(locale: Locale = DEFAULT_LOCALE) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${siteUrl}${localizedHome}#website`,
     name: SITE_NAME,
     alternateName: "DailyCalcWell Online Calculators",
     description: ui.siteTagline,
     inLanguage: LOCALE_CONFIG[locale].hreflang,
     url: `${siteUrl}${localizedHome}`,
+    publisher: {
+      "@id": `${siteUrl}/#organization`,
+    },
     potentialAction: {
       "@type": "SearchAction",
       target: `${siteUrl}${localizedHome}?q={search_term_string}`,
@@ -51,6 +64,7 @@ export function buildOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
     name: publisherName,
     url: `${siteUrl}/`,
     logo: `${siteUrl}/icon-512.png`,
@@ -124,16 +138,17 @@ export function buildWebApplicationSchema(
     applicationCategory:
       calc.category === "health" ? "HealthApplication" : "UtilitiesApplication",
     operatingSystem: "All",
-    browserRequirements: "Requires JavaScript",
+    browserRequirements: "Requires a modern web browser",
     publisher: {
       "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
       name: SITE_NAME,
       url: `${siteUrl}/`,
     },
     offers: {
       "@type": "Offer",
       price: "0",
-      priceCurrency: "USD",
+      priceCurrency: OFFER_CURRENCY_BY_LOCALE[locale],
     },
   };
 }

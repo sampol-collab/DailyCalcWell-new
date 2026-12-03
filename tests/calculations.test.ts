@@ -35,7 +35,18 @@ import {
   feetInchesToCm,
   poundsToKg,
 } from "../lib/calculations/health";
-import { isLeapYear, parseISODateUTC } from "../lib/validation/inputs";
+import {
+  formatCalculationError,
+  LocalizedCalculationError,
+} from "../lib/calculations/errors";
+import { CALCULATORS_UI_DICTIONARIES } from "../lib/i18n/calculators-ui";
+import { VALIDATION_UI_DICTIONARIES } from "../lib/i18n/validation-ui";
+import {
+  isLeapYear,
+  normalizeNumericString,
+  parseISODateUTC,
+  parseNumberInput,
+} from "../lib/validation/inputs";
 
 test("Percentage calculator handles all 6 modes and zero edge cases", () => {
   assert.equal(calculatePercentage("percentOf", 18, 2500).primaryValue, 450);
@@ -233,5 +244,64 @@ test("Health calculators: Protein, Water, Pregnancy & Ovulation", () => {
     assert.equal(ovu.nextPeriodISO, "2026-12-01");
     assert.equal(ovu.estimatedOvulationISO, "2026-11-17");
     assert.equal(ovu.fertileWindowStartISO, "2026-11-12");
+  }
+});
+
+test("Localization helpers: decimal-comma normalization, localized validation, errors, and intlLocale dates", () => {
+  // Decimal comma & grouped thousands handling
+  assert.equal(normalizeNumericString("12,5", "fr"), "12.5");
+  assert.equal(normalizeNumericString("1.234,56", "de"), "1234.56");
+  assert.equal(normalizeNumericString("1,234.56", "en"), "1234.56");
+  assert.equal(normalizeNumericString("1 250,75", "fr"), "1250.75");
+
+  const frParsed = parseNumberInput("12,5", "Montant", {
+    locale: "fr",
+    messages: VALIDATION_UI_DICTIONARIES.fr,
+  });
+  assert.equal(frParsed.ok, true);
+  if (frParsed.ok) {
+    assert.equal(frParsed.value, 12.5);
+  }
+
+  const frRequired = parseNumberInput("", "Montant", {
+    locale: "fr",
+    messages: VALIDATION_UI_DICTIONARIES.fr,
+  });
+  assert.equal(frRequired.ok, false);
+  if (!frRequired.ok) {
+    assert.ok(frRequired.error.includes("Montant"));
+    assert.ok(!frRequired.error.includes("Please enter"));
+  }
+
+  // Localized calculation error lookup via error code
+  let caught: unknown;
+  try {
+    calculatePercentage("whatPercent", 10, 0);
+  } catch (err) {
+    caught = err;
+  }
+  assert.ok(caught instanceof LocalizedCalculationError);
+  const deMsg = formatCalculationError(
+    caught,
+    CALCULATORS_UI_DICTIONARIES.de.errors,
+    "Fallback"
+  );
+  assert.equal(deMsg, CALCULATORS_UI_DICTIONARIES.de.errors.percentageWhatPercentZero);
+
+  // intlLocale date formatting
+  const start = parseISODateUTC("2026-06-01");
+  if (start.ok) {
+    const shiftedFr = calculateDateShift(
+      {
+        startDateUTC: start.value,
+        operation: "add",
+        years: 0,
+        months: 0,
+        weeks: 0,
+        days: 1,
+      },
+      "fr-FR"
+    );
+    assert.ok(shiftedFr.resultDateReadable.toLowerCase().includes("juin"));
   }
 });

@@ -18,6 +18,7 @@ export async function generateMetadata({
     description: ui.pages.terms.seoDescription,
     path: "/terms/",
     locale: lang,
+    noIndex: true,
   });
 }
 

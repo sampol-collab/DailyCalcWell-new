@@ -18,6 +18,7 @@ export async function generateMetadata({
     description: ui.pages.cookie.seoDescription,
     path: "/cookie-policy/",
     locale: lang,
+    noIndex: true,
   });
 }
 

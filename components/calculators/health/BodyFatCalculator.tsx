@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   BodyFatResult,
   calculateBodyFatNavy,
@@ -11,9 +13,19 @@ import {
   poundsToKg,
   UnitSystem,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function BodyFatCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.bodyFat;
+
   const [unit, setUnit] = useState<UnitSystem>("metric");
   const [sex, setSex] = useState<FormulaSex>("male");
   const [height, setHeight] = useState("178");
@@ -40,18 +52,23 @@ export function BodyFatCalculator() {
   ) => {
     trackEvent("calculator_used", { calculator: "body-fat-calculator" });
     const unitLabel = nUnit === "metric" ? "cm" : "in";
-    const pH = parseNumberInput(nH, `Height (${unitLabel})`, {
-      allowNegative: false,
-      allowZero: false,
-    });
-    const pN = parseNumberInput(nN, `Neck (${unitLabel})`, {
-      allowNegative: false,
-      allowZero: false,
-    });
-    const pW = parseNumberInput(nW, `Waist (${unitLabel})`, {
-      allowNegative: false,
-      allowZero: false,
-    });
+    const wtUnit = nUnit === "metric" ? "kg" : "lb";
+
+    const pH = parseNumberInput(
+      nH,
+      formatTemplate(c.heightLabel, { unit: unitLabel }),
+      { allowNegative: false, allowZero: false, locale, messages: ui.validation }
+    );
+    const pN = parseNumberInput(
+      nN,
+      formatTemplate(c.neckLabel, { unit: unitLabel }),
+      { allowNegative: false, allowZero: false, locale, messages: ui.validation }
+    );
+    const pW = parseNumberInput(
+      nW,
+      formatTemplate(c.waistLabel, { unit: unitLabel }),
+      { allowNegative: false, allowZero: false, locale, messages: ui.validation }
+    );
     for (const check of [pH, pN, pW]) {
       if (!check.ok) {
         setError(check.error);
@@ -63,10 +80,11 @@ export function BodyFatCalculator() {
 
     let hipCm: number | undefined;
     if (nSex === "female") {
-      const pHip = parseNumberInput(nHip, `Hip (${unitLabel})`, {
-        allowNegative: false,
-        allowZero: false,
-      });
+      const pHip = parseNumberInput(
+        nHip,
+        formatTemplate(c.hipLabel, { unit: unitLabel }),
+        { allowNegative: false, allowZero: false, locale, messages: ui.validation }
+      );
       if (!pHip.ok) {
         setError(pHip.error);
         setResult(null);
@@ -79,8 +97,8 @@ export function BodyFatCalculator() {
     if (nWt.trim() !== "") {
       const pWt = parseNumberInput(
         nWt,
-        `Weight (${nUnit === "metric" ? "kg" : "lb"})`,
-        { allowNegative: false, allowZero: false }
+        formatTemplate(c.weightValidation, { unit: wtUnit }),
+        { allowNegative: false, allowZero: false, locale, messages: ui.validation }
       );
       if (!pWt.ok) {
         setError(pWt.error);
@@ -103,7 +121,7 @@ export function BodyFatCalculator() {
       setResult(res);
       trackEvent("calculation_completed", { calculator: "body-fat-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid measurements.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidMeasurements));
       setResult(null);
     }
   };
@@ -131,45 +149,53 @@ export function BodyFatCalculator() {
     switchUnit(unit);
   };
 
+  const pctFormatted = result
+    ? formatLocalizedNumber(result.bodyFatPercent, intlLocale, 1)
+    : "";
+  const lenUnit = unit === "metric" ? "cm" : "in";
+  const wtUnit = unit === "metric" ? "kg" : "lb";
+
   return (
     <CalculatorShell
-      title="Body Fat Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
-        result
-          ? `Estimated Body Fat (U.S. Navy Method): ${result.bodyFatPercent}%.`
-          : undefined
+        result ? formatTemplate(c.shareTemplate, { pct: pctFormatted }) : undefined
       }
       resultSlot={
         result && (
           <div className="space-y-3 tabular-nums">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Estimated Body Fat (U.S. Navy Formula)
+                {c.resultHeading}
               </p>
               <p className="text-3xl font-bold text-slate-900">
-                {result.bodyFatPercent}%
+                {pctFormatted}%
               </p>
             </div>
             {result.fatMassKg > 0 && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-sky-200 pt-3 text-sm">
                 <div>
-                  <span className="text-slate-600">Estimated Fat Mass: </span>
+                  <span className="text-slate-600">{c.fatMassLabel} </span>
                   <span className="font-bold text-slate-900">
-                    {result.fatMassKg} kg ({kgToPounds(result.fatMassKg)} lb)
+                    {formatLocalizedNumber(result.fatMassKg, intlLocale, 1)} kg (
+                    {formatLocalizedNumber(kgToPounds(result.fatMassKg), intlLocale, 1)} lb)
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-600">Estimated Lean Mass: </span>
+                  <span className="text-slate-600">{c.leanMassLabel} </span>
                   <span className="font-bold text-slate-900">
-                    {result.leanMassKg} kg ({kgToPounds(result.leanMassKg)} lb)
+                    {formatLocalizedNumber(result.leanMassKg, intlLocale, 1)} kg (
+                    {formatLocalizedNumber(kgToPounds(result.leanMassKg), intlLocale, 1)} lb)
                   </span>
                 </div>
               </div>
             )}
-            <p className="text-xs text-slate-600">{result.referenceRangeNote}</p>
+            <p className="text-xs text-slate-600">
+              {sex === "male" ? c.aceMaleNote : c.aceFemaleNote}
+            </p>
           </div>
         )
       }
@@ -177,7 +203,7 @@ export function BodyFatCalculator() {
       <div className="flex flex-wrap gap-6">
         <div>
           <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Units
+            {s.unitsLabel}
           </span>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
             {(["metric", "imperial"] as const).map((u) => (
@@ -191,7 +217,7 @@ export function BodyFatCalculator() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {u === "metric" ? "Metric (cm / kg)" : "Imperial (in / lb)"}
+                {u === "metric" ? s.metricCmKg : s.imperialInLb}
               </button>
             ))}
           </div>
@@ -199,24 +225,24 @@ export function BodyFatCalculator() {
 
         <div>
           <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Formula Sex
+            {s.formulaSex}
           </span>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-            {(["male", "female"] as const).map((s) => (
+            {(["male", "female"] as const).map((sexOpt) => (
               <button
-                key={s}
+                key={sexOpt}
                 type="button"
                 onClick={() => {
-                  setSex(s);
-                  runCalculation(unit, s, height, neck, waist, hip, weight);
+                  setSex(sexOpt);
+                  runCalculation(unit, sexOpt, height, neck, waist, hip, weight);
                 }}
-                className={`rounded-md px-3.5 py-1.5 text-sm font-medium capitalize ${
-                  sex === s
+                className={`rounded-md px-3.5 py-1.5 text-sm font-medium ${
+                  sex === sexOpt
                     ? "bg-white text-slate-900 shadow-xs font-semibold"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {s}
+                {sexOpt === "male" ? s.male : s.female}
               </button>
             ))}
           </div>
@@ -226,12 +252,12 @@ export function BodyFatCalculator() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="bf-h" className="block text-xs font-semibold text-slate-700">
-            Height ({unit === "metric" ? "cm" : "in"})
+            {formatTemplate(c.heightLabel, { unit: lenUnit })}
           </label>
           <input
             id="bf-h"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={height}
             onChange={(e) => {
               setHeight(e.target.value);
@@ -242,12 +268,12 @@ export function BodyFatCalculator() {
         </div>
         <div>
           <label htmlFor="bf-n" className="block text-xs font-semibold text-slate-700">
-            Neck ({unit === "metric" ? "cm" : "in"})
+            {formatTemplate(c.neckLabel, { unit: lenUnit })}
           </label>
           <input
             id="bf-n"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={neck}
             onChange={(e) => {
               setNeck(e.target.value);
@@ -258,12 +284,12 @@ export function BodyFatCalculator() {
         </div>
         <div>
           <label htmlFor="bf-w" className="block text-xs font-semibold text-slate-700">
-            Waist ({unit === "metric" ? "cm" : "in"})
+            {formatTemplate(c.waistLabel, { unit: lenUnit })}
           </label>
           <input
             id="bf-w"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={waist}
             onChange={(e) => {
               setWaist(e.target.value);
@@ -276,12 +302,12 @@ export function BodyFatCalculator() {
         {sex === "female" && (
           <div>
             <label htmlFor="bf-hip" className="block text-xs font-semibold text-slate-700">
-              Hip ({unit === "metric" ? "cm" : "in"})
+              {formatTemplate(c.hipLabel, { unit: lenUnit })}
             </label>
             <input
               id="bf-hip"
-              type="number"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={hip}
               onChange={(e) => {
                 setHip(e.target.value);
@@ -294,12 +320,12 @@ export function BodyFatCalculator() {
 
         <div>
           <label htmlFor="bf-wt" className="block text-xs font-semibold text-slate-700">
-            Weight Optional ({unit === "metric" ? "kg" : "lb"})
+            {formatTemplate(c.weightOptionalLabel, { unit: wtUnit })}
           </label>
           <input
             id="bf-wt"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={weight}
             onChange={(e) => {
               setWeight(e.target.value);

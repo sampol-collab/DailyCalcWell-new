@@ -94,7 +94,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "average-calculator",
       "ratio-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-11-24",
   },
   {
     slug: "average-calculator",
@@ -124,7 +124,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "fraction-calculator",
       "profit-loss-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "age-calculator",
@@ -154,7 +154,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "time-calculator",
       "time-duration-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-11-24",
   },
   {
     slug: "date-calculator",
@@ -163,11 +163,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "everyday",
     categoryName: "Everyday Calculators",
     categoryPath: "/everyday/",
-    seoTitle: "Date Calculator – Add or Subtract Days, Weeks & Years",
+    seoTitle: "Date Calculator – Add or Subtract Days, Months & Years",
     seoDescription:
-      "Add or subtract days, weeks, months and years from any calendar date—check 60 or 90 days from today with exact leap-year and month-end math.",
+      "Add or subtract days, weeks, months and years from a single start date to find an exact future or past calendar date (e.g., 60 or 90 days out).",
     shortDescription:
-      "Add or subtract days, weeks, months and years from any date accurately.",
+      "Add or subtract days, weeks, months and years from one start date.",
     primaryKeyword: "date calculator",
     keywords: [
       "date calculator",
@@ -183,7 +183,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "time-calculator",
       "pregnancy-due-date-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "days-between-dates-calculator",
@@ -192,11 +192,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "everyday",
     categoryName: "Everyday Calculators",
     categoryPath: "/everyday/",
-    seoTitle: "Days Between Dates Calculator – Day & Week Counter",
+    seoTitle: "Days Between Dates Calculator – Count Days & Weeks",
     seoDescription:
-      "Count how many days and weeks are between two dates. Include or exclude the end date for contracts, travel timelines and event deadline planning.",
+      "Count the exact days and weeks separating two calendar dates. Toggle inclusive end-date counting for contracts, billing cycles and travel plans.",
     shortDescription:
-      "Count how many days and weeks between two dates with optional end date.",
+      "Count exact days and weeks separating two calendar dates.",
     primaryKeyword: "days between dates calculator",
     keywords: [
       "days between dates calculator",
@@ -213,7 +213,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "time-duration-calculator",
       "pregnancy-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "discount-calculator",
@@ -243,7 +243,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "average-calculator",
       "ratio-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "profit-loss-calculator",
@@ -273,7 +273,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "average-calculator",
       "ratio-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "ratio-calculator",
@@ -302,7 +302,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "average-calculator",
       "unit-converter",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "fraction-calculator",
@@ -331,7 +331,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "average-calculator",
       "unit-converter",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "time-calculator",
@@ -342,9 +342,9 @@ export const CALCULATORS: CalculatorMeta[] = [
     categoryPath: "/everyday/",
     seoTitle: "Time Calculator – Add & Subtract Hours and Minutes",
     seoDescription:
-      "Add or subtract hours and minutes accurately in base-60 for timesheets, project billing, schedules and travel with total minutes and day totals.",
+      "Add or subtract two durations (hours and minutes) in base-60 for logs, break deductions and schedules, with normalized total minutes.",
     shortDescription:
-      "Add and subtract hours and minutes for timesheets and schedules.",
+      "Add and subtract hours and minutes durations in base-60.",
     primaryKeyword: "time calculator",
     keywords: [
       "time calculator",
@@ -360,7 +360,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "days-between-dates-calculator",
       "age-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "time-duration-calculator",
@@ -369,11 +369,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "everyday",
     categoryName: "Everyday Calculators",
     categoryPath: "/everyday/",
-    seoTitle: "Time Duration Calculator – Hours Between Two Times",
+    seoTitle: "Time Duration Calculator – Elapsed Hours & Payroll Decimal",
     seoDescription:
-      "Calculate exact elapsed hours and minutes between two times, including overnight shifts crossing midnight, 12/24-hour clocks and decimal hours.",
+      "Measure exact elapsed hours, minutes and decimal payroll hours between a clock start and end time, including overnight shifts crossing midnight.",
     shortDescription:
-      "Measure hours between two times, overnight shifts and decimal hours.",
+      "Measure clock start-to-end hours, overnight shifts and decimal hours.",
     primaryKeyword: "time duration calculator",
     keywords: [
       "time duration calculator",
@@ -390,7 +390,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "date-calculator",
       "age-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "unit-converter",
@@ -420,7 +420,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "ratio-calculator",
       "fraction-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
 
   // Health Calculators (12)
@@ -452,7 +452,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "ideal-weight-calculator",
       "calorie-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-11-24",
   },
   {
     slug: "bmr-calculator",
@@ -461,11 +461,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "health",
     categoryName: "Health Calculators",
     categoryPath: "/health/",
-    seoTitle: "BMR Calculator – Basal Metabolic Rate (Mifflin-St Jeor)",
+    seoTitle: "BMR Calculator – Basal Metabolic Rate (Resting Calories)",
     seoDescription:
-      "Estimate your Basal Metabolic Rate and resting calories burned per day using the Mifflin-St Jeor equation in metric (kg/cm) or imperial units.",
+      "Find your resting Basal Metabolic Rate (BMR)—baseline calories burned at complete rest before exercise—using Mifflin-St Jeor in kg/cm or lb/ft.",
     shortDescription:
-      "Estimate resting calories burned per day using the Mifflin-St Jeor formula.",
+      "Find baseline resting calories at rest via the Mifflin-St Jeor formula.",
     primaryKeyword: "bmr calculator",
     keywords: [
       "bmr calculator",
@@ -481,7 +481,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "bmi-calculator",
       "protein-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "tdee-calculator",
@@ -490,11 +490,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "health",
     categoryName: "Health Calculators",
     categoryPath: "/health/",
-    seoTitle: "TDEE Calculator – Maintenance Calories & Daily Burn",
+    seoTitle: "TDEE Calculator – Maintenance Calories by Activity Level",
     seoDescription:
-      "Calculate your Total Daily Energy Expenditure (TDEE) and daily maintenance calories by activity level using the Mifflin-St Jeor formula online.",
+      "Calculate your Total Daily Energy Expenditure (TDEE) by multiplying BMR by sedentary, moderate or athlete activity factors for maintenance burn.",
     shortDescription:
-      "Estimate TDEE and maintenance calories burned by weekly activity level.",
+      "Multiply BMR by activity factor to estimate daily maintenance burn.",
     primaryKeyword: "tdee calculator",
     keywords: [
       "tdee calculator",
@@ -511,7 +511,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "bmi-calculator",
       "protein-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "calorie-calculator",
@@ -520,11 +520,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "health",
     categoryName: "Health Calculators",
     categoryPath: "/health/",
-    seoTitle: "Calorie Calculator – Calorie Deficit & Daily Intake",
+    seoTitle: "Calorie Calculator – Weight Loss Deficit & Gain Targets",
     seoDescription:
-      "Estimate daily calories for a safe calorie deficit to lose weight, maintain weight or gain weight using Mifflin-St Jeor and activity levels.",
+      "Plan daily calorie targets for mild or steady weight loss deficits, maintenance or lean weight gain with built-in safe minimum calorie floors.",
     shortDescription:
-      "Calculate a safe calorie deficit, maintenance or weight-gain target.",
+      "Plan daily calorie deficits for fat loss or surpluses with safety floors.",
     primaryKeyword: "calorie deficit calculator",
     keywords: [
       "calorie calculator",
@@ -541,7 +541,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "protein-calculator",
       "bmi-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "ideal-weight-calculator",
@@ -570,7 +570,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "bmr-calculator",
       "calorie-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-11-24",
   },
   {
     slug: "body-fat-calculator",
@@ -600,7 +600,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "protein-calculator",
       "tdee-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "protein-calculator",
@@ -630,7 +630,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "water-intake-calculator",
       "body-fat-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "water-intake-calculator",
@@ -659,7 +659,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "tdee-calculator",
       "unit-converter",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "pregnancy-weeks-to-months",
@@ -668,11 +668,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "health",
     categoryName: "Health Calculators",
     categoryPath: "/health/",
-    seoTitle: "Pregnancy Weeks to Months Calculator & Trimester Chart",
+    seoTitle: "Pregnancy Weeks to Months Chart & Converter",
     seoDescription:
-      "Convert pregnancy weeks and days into months and trimester, see a week-by-month chart, and learn why clinical dating counts weeks over months.",
+      "Convert gestational weeks and days (e.g., 20 weeks, 24 weeks) into approximate pregnancy months and trimester with a clinical week-by-month chart.",
     shortDescription:
-      "Convert pregnancy weeks to months and trimester with a clinical chart.",
+      "Convert pregnancy weeks to calendar months and trimester with a chart.",
     primaryKeyword: "pregnancy weeks to months calculator",
     keywords: [
       "pregnancy weeks to months",
@@ -688,7 +688,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "ovulation-calculator",
       "date-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "pregnancy-due-date-calculator",
@@ -697,11 +697,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "health",
     categoryName: "Health Calculators",
     categoryPath: "/health/",
-    seoTitle: "Pregnancy Due Date Calculator – Estimated EDD from LMP",
+    seoTitle: "Pregnancy Due Date Calculator – EDD from LMP & Cycle Length",
     seoDescription:
-      "Calculate your estimated due date (EDD), current pregnancy week and trimester from your last menstrual period (LMP) and cycle length online.",
+      "Predict your estimated due date (EDD) from your Last Menstrual Period (LMP) and menstrual cycle length using Naegele's 280-day gestational rule.",
     shortDescription:
-      "Estimate due date (EDD), gestational week and trimester by LMP.",
+      "Predict your baby's estimated due date (EDD) from LMP and cycle length.",
     primaryKeyword: "pregnancy due date calculator by lmp",
     keywords: [
       "pregnancy due date calculator",
@@ -718,7 +718,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "ovulation-calculator",
       "days-between-dates-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "pregnancy-calculator",
@@ -727,11 +727,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: "health",
     categoryName: "Health Calculators",
     categoryPath: "/health/",
-    seoTitle: "Pregnancy Calculator – How Many Weeks Pregnant & Progress",
+    seoTitle: "Pregnancy Calculator – Weeks Pregnant Today & Progress %",
     seoDescription:
-      "Check how many weeks and days pregnant you are today, plus gestational age, current trimester, progress percentage and due date from LMP or EDD.",
+      "Track how many weeks and days pregnant you are today, your trimester and completion percentage from either your LMP or an existing due date.",
     shortDescription:
-      "Find how many weeks pregnant you are today, progress % and due date.",
+      "Track current gestational week, trimester and progress from LMP or EDD.",
     primaryKeyword: "how many weeks pregnant am i calculator",
     keywords: [
       "pregnancy calculator",
@@ -747,7 +747,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "ovulation-calculator",
       "days-between-dates-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "ovulation-calculator",
@@ -777,7 +777,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "pregnancy-weeks-to-months",
       "date-calculator",
     ],
-    lastReviewed: LAST_EDITORIAL_REVIEW,
+    lastReviewed: "2026-12-03",
   },
 ];
 

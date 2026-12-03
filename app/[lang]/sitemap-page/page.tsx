@@ -18,6 +18,7 @@ export async function generateMetadata({
     description: ui.pages.sitemap.seoDescription,
     path: "/sitemap-page/",
     locale: lang,
+    noIndex: true,
   });
 }
 

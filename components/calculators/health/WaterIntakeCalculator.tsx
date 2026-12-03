@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateWaterIntake,
   ClimateType,
@@ -10,9 +12,19 @@ import {
   UnitSystem,
   WaterIntakeResult,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function WaterIntakeCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.waterIntake;
+
   const [unit, setUnit] = useState<UnitSystem>("metric");
   const [weight, setWeight] = useState("68");
   const [exerciseMins, setExerciseMins] = useState("30");
@@ -29,10 +41,16 @@ export function WaterIntakeCalculator() {
     nClim = climate
   ) => {
     trackEvent("calculator_used", { calculator: "water-intake-calculator" });
+    const wtUnit = nUnit === "metric" ? "kg" : "lb";
     const pW = parseNumberInput(
       nWt,
-      `Weight (${nUnit === "metric" ? "kg" : "lb"})`,
-      { min: nUnit === "metric" ? 20 : 44, max: nUnit === "metric" ? 350 : 770 }
+      formatTemplate(c.weightValidation, { unit: wtUnit }),
+      {
+        min: nUnit === "metric" ? 20 : 44,
+        max: nUnit === "metric" ? 350 : 770,
+        locale,
+        messages: ui.validation,
+      }
     );
     if (!pW.ok) {
       setError(pW.error);
@@ -41,8 +59,14 @@ export function WaterIntakeCalculator() {
     }
     const pEx = parseNumberInput(
       nEx === "" ? "0" : nEx,
-      "Daily exercise minutes",
-      { min: 0, max: 480, integer: true }
+      c.exerciseValidation,
+      {
+        min: 0,
+        max: 480,
+        integer: true,
+        locale,
+        messages: ui.validation,
+      }
     );
     if (!pEx.ok) {
       setError(pEx.error);
@@ -58,7 +82,7 @@ export function WaterIntakeCalculator() {
         calculator: "water-intake-calculator",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -71,15 +95,30 @@ export function WaterIntakeCalculator() {
     runCalculation(unit, def, "30", "temperate");
   };
 
+  const litersFormatted = result
+    ? formatLocalizedNumber(result.litersPerDay, intlLocale, 2)
+    : "";
+  const flOzFormatted = result
+    ? formatLocalizedNumber(result.fluidOuncesPerDay, intlLocale, 0)
+    : "";
+  const cupsFormattedNum = result
+    ? formatLocalizedNumber(result.cups8OzPerDay, intlLocale, 1)
+    : "";
+  const wtUnit = unit === "metric" ? "kg" : "lb";
+
   return (
     <CalculatorShell
-      title="Water Intake Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `General Daily Hydration Estimate: ${result.litersPerDay} L (${result.fluidOuncesPerDay} US fl oz / ~${result.cups8OzPerDay} cups).`
+          ? formatTemplate(c.shareTemplate, {
+              liters: litersFormatted,
+              flOz: flOzFormatted,
+              cups: cupsFormattedNum,
+            })
           : undefined
       }
       resultSlot={
@@ -88,42 +127,40 @@ export function WaterIntakeCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Liters / Day
+                  {c.litersPerDay}
                 </p>
                 <p className="text-3xl font-bold text-slate-900">
-                  {result.litersPerDay} L
+                  {litersFormatted} L
                 </p>
                 <p className="text-xs text-slate-600">
-                  {result.millilitersPerDay.toLocaleString("en-US")} mL
+                  {formatLocalizedNumber(result.millilitersPerDay, intlLocale, 0)} {c.mlUnit}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  US Fluid Ounces
+                  {c.usFluidOunces}
                 </p>
                 <p className="text-2xl font-bold text-slate-900">
-                  {result.fluidOuncesPerDay} fl oz
+                  {flOzFormatted} {c.flOzUnit}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  8-oz Cups
+                  {c.cups8Oz}
                 </p>
                 <p className="text-2xl font-bold text-slate-900">
-                  ~{result.cups8OzPerDay} cups
+                  {formatTemplate(c.cupsFormatted, { cups: cupsFormattedNum })}
                 </p>
               </div>
             </div>
-            <p className="text-xs text-slate-600">
-              General hydration estimate only; needs vary by climate, sweat rate, foods eaten, and medical conditions.
-            </p>
+            <p className="text-xs text-slate-600">{c.disclaimer}</p>
           </div>
         )
       }
     >
       <div>
         <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Units
+          {s.unitsLabel}
         </span>
         <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
           {(["metric", "imperial"] as const).map((u) => (
@@ -142,7 +179,7 @@ export function WaterIntakeCalculator() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {u === "metric" ? "Metric (kg)" : "Imperial (lb)"}
+              {u === "metric" ? s.metricKg : s.imperialLb}
             </button>
           ))}
         </div>
@@ -151,12 +188,12 @@ export function WaterIntakeCalculator() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="wat-wt" className="block text-sm font-semibold text-slate-800">
-            Weight ({unit === "metric" ? "kg" : "lb"})
+            {formatTemplate(c.weightLabel, { unit: wtUnit })}
           </label>
           <input
             id="wat-wt"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={weight}
             onChange={(e) => {
               setWeight(e.target.value);
@@ -167,14 +204,12 @@ export function WaterIntakeCalculator() {
         </div>
         <div>
           <label htmlFor="wat-ex" className="block text-sm font-semibold text-slate-800">
-            Daily Exercise (minutes)
+            {c.exerciseLabel}
           </label>
           <input
             id="wat-ex"
-            type="number"
-            min="0"
-            max="480"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={exerciseMins}
             onChange={(e) => {
               setExerciseMins(e.target.value);
@@ -185,20 +220,20 @@ export function WaterIntakeCalculator() {
         </div>
         <div>
           <label htmlFor="wat-clim" className="block text-sm font-semibold text-slate-800">
-            Climate Condition
+            {c.climateLabel}
           </label>
           <select
             id="wat-clim"
             value={climate}
             onChange={(e) => {
-              const c = e.target.value as ClimateType;
-              setClimate(c);
-              runCalculation(unit, weight, exerciseMins, c);
+              const nextClim = e.target.value as ClimateType;
+              setClimate(nextClim);
+              runCalculation(unit, weight, exerciseMins, nextClim);
             }}
             className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
           >
-            <option value="temperate">Temperate / Indoor</option>
-            <option value="warm">Warm / Humid / Hot Weather</option>
+            <option value="temperate">{c.climates.temperate}</option>
+            <option value="warm">{c.climates.warm}</option>
           </select>
         </div>
       </div>

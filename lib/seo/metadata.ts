@@ -3,9 +3,10 @@ import { getSiteUrl, SITE_NAME } from "../constants/calculators";
 import { getLocalizedCalculator } from "../i18n/calculators-meta";
 import {
   DEFAULT_LOCALE,
+  INDEXABLE_LOCALES,
   LOCALE_CONFIG,
   Locale,
-  SUPPORTED_LOCALES,
+  isIndexable,
   localizePath,
   normalizeBasePath,
 } from "../i18n/config";
@@ -21,11 +22,14 @@ interface PageMetadataOptions {
 
 export function buildLanguageAlternates(
   basePath: string
-): Record<string, string> {
+): Record<string, string> | undefined {
+  if (INDEXABLE_LOCALES.length <= 1) {
+    return undefined;
+  }
   const siteUrl = getSiteUrl();
   const normalizedBase = normalizeBasePath(basePath);
   const languages: Record<string, string> = {};
-  for (const loc of SUPPORTED_LOCALES) {
+  for (const loc of INDEXABLE_LOCALES) {
     languages[LOCALE_CONFIG[loc].hreflang] = `${siteUrl}${localizePath(
       normalizedBase,
       loc
@@ -52,6 +56,13 @@ export function buildPageMetadata({
   const canonicalUrl = `${siteUrl}${localizedPath}`;
   const ogImageUrl = `${siteUrl}/og-image.png`;
   const localeInfo = LOCALE_CONFIG[locale];
+  const effectiveNoIndex = noIndex || !isIndexable(locale);
+  const languageAlternates = effectiveNoIndex
+    ? undefined
+    : buildLanguageAlternates(normalizedBase);
+  const ogAlternateLocales = INDEXABLE_LOCALES.filter((l) => l !== locale).map(
+    (l) => LOCALE_CONFIG[l].ogLocale
+  );
 
   return {
     title,
@@ -59,9 +70,9 @@ export function buildPageMetadata({
     keywords,
     alternates: {
       canonical: canonicalUrl,
-      languages: buildLanguageAlternates(normalizedBase),
+      ...(languageAlternates ? { languages: languageAlternates } : {}),
     },
-    robots: noIndex
+    robots: effectiveNoIndex
       ? { index: false, follow: true }
       : {
           index: true,
@@ -77,9 +88,9 @@ export function buildPageMetadata({
     openGraph: {
       type: "website",
       locale: localeInfo.ogLocale,
-      alternateLocale: SUPPORTED_LOCALES.filter((l) => l !== locale).map(
-        (l) => LOCALE_CONFIG[l].ogLocale
-      ),
+      ...(ogAlternateLocales.length > 0
+        ? { alternateLocale: ogAlternateLocales }
+        : {}),
       siteName: SITE_NAME,
       title,
       description,

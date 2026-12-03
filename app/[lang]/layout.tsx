@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  DM_Sans,
+  JetBrains_Mono,
+  Noto_Sans_Devanagari,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { notFound } from "next/navigation";
 import { SiteBodyLayout } from "@/components/layout/SiteBodyLayout";
 import { ConsentBootstrap } from "@/components/privacy/ConsentBootstrap";
@@ -28,6 +33,13 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-devanagari",
+  display: "swap",
+});
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -53,7 +65,7 @@ export default async function LocalizedRootLayout({
     <html
       lang={lang}
       suppressHydrationWarning
-      className={`${jakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${jakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${devanagari.variable}`}
     >
       <head>
         <ConsentBootstrap />

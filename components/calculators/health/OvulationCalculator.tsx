@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import { calculateOvulation, OvulationResult } from "@/lib/calculations/health";
 import { LAST_EDITORIAL_REVIEW } from "@/lib/constants/calculators";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import {
   formatISODateUTC,
+  formatTemplate,
   parseISODateUTC,
   parseNumberInput,
 } from "@/lib/validation/inputs";
@@ -31,37 +35,44 @@ function defaultPeriodISO(): string {
 const STATIC_PERIOD_ISO = periodFromBase(STATIC_BASE_DATE);
 
 export function OvulationCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.ovulation;
+
   const [lmpDate, setLmpDate] = useState(STATIC_PERIOD_ISO);
   const [cycleLength, setCycleLength] = useState("28");
   const [baseYear, setBaseYear] = useState(STATIC_BASE_DATE.getUTCFullYear());
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OvulationResult | null>(() => {
-    const p = parseISODateUTC(STATIC_PERIOD_ISO, "Last period date");
-    return p.ok ? calculateOvulation(p.value, 28) : null;
+    const p = parseISODateUTC(STATIC_PERIOD_ISO, c.lmpValidation, ui.validation);
+    return p.ok ? calculateOvulation(p.value, 28, intlLocale) : null;
   });
 
   useEffect(() => {
     const nextPeriod = defaultPeriodISO();
     setLmpDate(nextPeriod);
     setBaseYear(new Date().getUTCFullYear());
-    const p = parseISODateUTC(nextPeriod, "Last period date");
+    const p = parseISODateUTC(nextPeriod, c.lmpValidation, ui.validation);
     if (p.ok) {
-      setResult(calculateOvulation(p.value, 28));
+      setResult(calculateOvulation(p.value, 28, intlLocale));
     }
-  }, []);
+  }, [c.lmpValidation, intlLocale, ui.validation]);
 
   const runCalculation = (nextLmp = lmpDate, nextCycle = cycleLength) => {
     trackEvent("calculator_used", { calculator: "ovulation-calculator" });
-    const pDate = parseISODateUTC(nextLmp, "Last menstrual period date");
+    const pDate = parseISODateUTC(nextLmp, c.lmpValidation, ui.validation);
     if (!pDate.ok) {
       setError(pDate.error);
       setResult(null);
       return;
     }
-    const pCycle = parseNumberInput(nextCycle, "Average cycle length (days)", {
+    const pCycle = parseNumberInput(nextCycle, c.cycleLengthValidation, {
       min: 21,
       max: 45,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
     if (!pCycle.ok) {
       setError(pCycle.error);
@@ -69,14 +80,14 @@ export function OvulationCalculator() {
       return;
     }
     try {
-      const res = calculateOvulation(pDate.value, pCycle.value);
+      const res = calculateOvulation(pDate.value, pCycle.value, intlLocale);
       setError(null);
       setResult(res);
       trackEvent("calculation_completed", {
         calculator: "ovulation-calculator",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -90,13 +101,18 @@ export function OvulationCalculator() {
 
   return (
     <CalculatorShell
-      title="Ovulation Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Estimated Ovulation: ${result.estimatedOvulationReadable} · Estimated Fertile Window: ${result.fertileWindowStartReadable} – ${result.fertileWindowEndReadable} · Estimated Next Period: ${result.nextPeriodReadable}. Not reliable for contraception.`
+          ? formatTemplate(c.shareTemplate, {
+              ovulation: result.estimatedOvulationReadable,
+              start: result.fertileWindowStartReadable,
+              end: result.fertileWindowEndReadable,
+              nextPeriod: result.nextPeriodReadable,
+            })
           : undefined
       }
       resultSlot={
@@ -105,7 +121,7 @@ export function OvulationCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Ovulation Date
+                  {c.ovulationDateHeading}
                 </p>
                 <p className="text-xl font-bold text-slate-900">
                   {result.estimatedOvulationReadable}
@@ -113,7 +129,7 @@ export function OvulationCalculator() {
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Fertile Window
+                  {c.fertileWindowHeading}
                 </p>
                 <p className="text-lg font-bold text-slate-900">
                   {result.fertileWindowStartReadable} –{" "}
@@ -122,7 +138,7 @@ export function OvulationCalculator() {
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Next Period
+                  {c.nextPeriodHeading}
                 </p>
                 <p className="text-xl font-bold text-slate-900">
                   {result.nextPeriodReadable}
@@ -130,7 +146,7 @@ export function OvulationCalculator() {
               </div>
             </div>
             <p className="text-xs font-medium text-amber-900">
-              Important: Calendar-based ovulation estimates are NOT reliable contraception and should never be used to prevent pregnancy. Cycle timing varies naturally.
+              {c.contraceptionWarning}
             </p>
           </div>
         )
@@ -139,11 +155,11 @@ export function OvulationCalculator() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="ovu-lmp" className="block text-sm font-semibold text-slate-800">
-            First Day of Last Menstrual Period
+            {c.lmpFieldLabel}
           </label>
           <DatePicker
             id="ovu-lmp"
-            ariaLabel="First Day of Last Menstrual Period"
+            ariaLabel={c.lmpFieldLabel}
             value={lmpDate}
             minYear={baseYear - 2}
             maxYear={baseYear + 1}
@@ -155,14 +171,12 @@ export function OvulationCalculator() {
         </div>
         <div>
           <label htmlFor="ovu-cycle" className="block text-sm font-semibold text-slate-800">
-            Average Cycle Length (21–45 days)
+            {c.cycleLengthLabel}
           </label>
           <input
             id="ovu-cycle"
-            type="number"
-            min="21"
-            max="45"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={cycleLength}
             onChange={(e) => {
               setCycleLength(e.target.value);

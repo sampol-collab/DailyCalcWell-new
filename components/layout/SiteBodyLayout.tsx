@@ -6,10 +6,7 @@ import { ConsentAndAnalytics } from "@/components/privacy/ConsentAndAnalytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Locale } from "@/lib/i18n/config";
 import { getUiDictionary } from "@/lib/i18n/ui";
-import {
-  buildOrganizationSchema,
-  buildWebSiteSchema,
-} from "@/lib/seo/structured-data";
+import { buildWebSiteSchema } from "@/lib/seo/structured-data";
 
 interface SiteBodyLayoutProps {
   locale: Locale;
@@ -31,7 +28,6 @@ export function SiteBodyLayout({ locale, children }: SiteBodyLayoutProps) {
         {ui.skipToContent}
       </a>
       <JsonLd data={buildWebSiteSchema(locale)} />
-      <JsonLd data={buildOrganizationSchema()} />
       <LocaleProvider locale={locale}>
         <Header />
         <main id="main-content" className="flex-1">

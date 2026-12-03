@@ -5,6 +5,7 @@ import { CalculatorShell } from "@/components/calculators/CalculatorShell";
 import { useLocale } from "@/components/i18n/LocaleContext";
 import { CurrencySelect } from "@/components/ui/CurrencySelect";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateProfitLoss,
   CurrencyCode,
@@ -17,10 +18,10 @@ import {
 } from "@/lib/constants/currencies";
 import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import { getPriceUi } from "@/lib/i18n/price-ui";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { formatLocalizedNumber, parseNumberInput } from "@/lib/validation/inputs";
 
 export function ProfitLossCalculator() {
-  const { locale } = useLocale();
+  const { locale, ui } = useLocale();
   const intlLocale = LOCALE_CONFIG[locale].intlLocale;
   const priceUi = getPriceUi(locale).profitLoss;
 
@@ -43,6 +44,8 @@ export function ProfitLossCalculator() {
     const c = parseNumberInput(nextCost, priceUi.costPrice, {
       allowNegative: false,
       allowZero: false,
+      locale,
+      messages: ui.validation,
     });
     if (!c.ok) {
       setError(c.error);
@@ -51,6 +54,8 @@ export function ProfitLossCalculator() {
     }
     const s = parseNumberInput(nextSell, priceUi.sellingPrice, {
       allowNegative: false,
+      locale,
+      messages: ui.validation,
     });
     if (!s.ok) {
       setError(s.error);
@@ -65,7 +70,13 @@ export function ProfitLossCalculator() {
         calculator: "profit-loss-calculator",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(
+        formatCalculationError(
+          err,
+          ui.calculators.errors,
+          ui.calculators.profitLoss.invalidInputs
+        )
+      );
       setResult(null);
     }
   };
@@ -77,6 +88,16 @@ export function ProfitLossCalculator() {
     runCalculation(samples.costPrice, samples.sellingPrice);
   };
 
+  const pctOnCost = result
+    ? formatLocalizedNumber(result.percentageOnCost, intlLocale, 2)
+    : "";
+  const marginPct = result
+    ? formatLocalizedNumber(result.profitMarginPercent, intlLocale, 2)
+    : "";
+  const markupPct = result
+    ? formatLocalizedNumber(result.markupPercent, intlLocale, 2)
+    : "";
+
   const shareText = result
     ? `${
         result.status === "profit"
@@ -84,9 +105,7 @@ export function ProfitLossCalculator() {
           : result.status === "loss"
             ? priceUi.netLoss
             : priceUi.breakeven
-      }: ${formatCurrencyValue(result.amount, currency, intlLocale)} (${
-        result.percentageOnCost
-      }% · ${result.profitMarginPercent}%)`
+      }: ${formatCurrencyValue(result.amount, currency, intlLocale)} (${pctOnCost}% · ${marginPct}%)`
     : undefined;
 
   return (
@@ -131,25 +150,19 @@ export function ProfitLossCalculator() {
                     ? priceUi.lossPercent
                     : priceUi.profitPercent}
                 </p>
-                <p className="text-lg font-bold text-slate-900">
-                  {result.percentageOnCost}%
-                </p>
+                <p className="text-lg font-bold text-slate-900">{pctOnCost}%</p>
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-600">
                   {priceUi.profitMargin}
                 </p>
-                <p className="text-lg font-bold text-slate-900">
-                  {result.profitMarginPercent}%
-                </p>
+                <p className="text-lg font-bold text-slate-900">{marginPct}%</p>
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-600">
                   {priceUi.markupPercent}
                 </p>
-                <p className="text-lg font-bold text-slate-900">
-                  {result.markupPercent}%
-                </p>
+                <p className="text-lg font-bold text-slate-900">{markupPct}%</p>
               </div>
             </div>
           </div>
@@ -172,9 +185,8 @@ export function ProfitLossCalculator() {
           </label>
           <input
             id="pl-cost"
-            type="number"
-            min="0.01"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={costPrice}
             onChange={(e) => {
               setCostPrice(e.target.value);
@@ -192,9 +204,8 @@ export function ProfitLossCalculator() {
           </label>
           <input
             id="pl-sell"
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={sellingPrice}
             onChange={(e) => {
               setSellingPrice(e.target.value);

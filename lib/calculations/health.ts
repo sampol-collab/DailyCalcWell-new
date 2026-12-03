@@ -1,4 +1,5 @@
 import { formatISODateUTC, formatReadableDateUTC, roundTo } from "../validation/inputs";
+import { LocalizedCalculationError } from "./errors";
 
 export type UnitSystem = "metric" | "imperial";
 export type FormulaSex = "male" | "female";
@@ -25,7 +26,10 @@ export interface BmiResult {
 
 export function calculateBmi(weightKg: number, heightCm: number): BmiResult {
   if (weightKg <= 0 || heightCm <= 0) {
-    throw new Error("Height and weight must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "bmiNonPositive",
+      "Height and weight must be greater than zero."
+    );
   }
   const heightM = heightCm / 100;
   const bmi = roundTo(weightKg / (heightM * heightM), 1);
@@ -55,10 +59,16 @@ export function calculateBmrMifflinStJeor(
   ageYears: number
 ): number {
   if (weightKg <= 0 || heightCm <= 0) {
-    throw new Error("Weight and height must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "bmrNonPositive",
+      "Weight and height must be greater than zero."
+    );
   }
   if (ageYears < 15 || ageYears > 110) {
-    throw new Error("Mifflin-St Jeor adult BMR estimates apply to ages 15 to 110.");
+    throw new LocalizedCalculationError(
+      "bmrAgeRange",
+      "Mifflin-St Jeor adult BMR estimates apply to ages 15 to 110."
+    );
   }
   const base = 10 * weightKg + 6.25 * heightCm - 5 * ageYears;
   const offset = sex === "male" ? 5 : -161;
@@ -136,6 +146,7 @@ export interface CaloriePlanResult {
   targetCalories: number;
   dailyAdjustment: number;
   floorApplied: boolean;
+  safeFloor: number;
   minimumSafeNote: string;
 }
 
@@ -167,6 +178,7 @@ export function calculateDailyCalories(
     targetCalories,
     dailyAdjustment,
     floorApplied,
+    safeFloor,
     minimumSafeNote: floorApplied
       ? `Adjusted to a general non-clinical minimum floor of ${safeFloor} kcal/day. Very low calorie intakes should only be undertaken under medical supervision.`
       : "General estimate based on Mifflin-St Jeor BMR and activity multiplier.",
@@ -188,7 +200,10 @@ export function calculateIdealWeight(
   heightCm: number
 ): IdealWeightResult {
   if (heightCm < 120 || heightCm > 240) {
-    throw new Error("Height must be between 120 cm (3 ft 11 in) and 240 cm (7 ft 10 in).");
+    throw new LocalizedCalculationError(
+      "idealWeightHeightRange",
+      "Height must be between 120 cm (3 ft 11 in) and 240 cm (7 ft 10 in)."
+    );
   }
   const heightInches = heightCm / 2.54;
   const inchesOver5Ft = Math.max(0, heightInches - 60);
@@ -239,7 +254,10 @@ export function calculateBodyFatNavy(
   weightKg?: number
 ): BodyFatResult {
   if (heightCm <= 0 || neckCm <= 0 || waistCm <= 0) {
-    throw new Error("Height, neck, and waist measurements must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "bodyFatNonPositive",
+      "Height, neck, and waist measurements must be greater than zero."
+    );
   }
 
   let bodyFatPercent: number;
@@ -247,7 +265,10 @@ export function calculateBodyFatNavy(
   if (sex === "male") {
     const diff = waistCm - neckCm;
     if (diff <= 0) {
-      throw new Error("Waist circumference must be greater than neck circumference.");
+      throw new LocalizedCalculationError(
+        "bodyFatMaleWaistNeck",
+        "Waist circumference must be greater than neck circumference."
+      );
     }
     bodyFatPercent =
       495 /
@@ -255,11 +276,17 @@ export function calculateBodyFatNavy(
       450;
   } else {
     if (!hipCm || hipCm <= 0) {
-      throw new Error("Hip circumference is required for the female U.S. Navy formula.");
+      throw new LocalizedCalculationError(
+        "bodyFatFemaleHipRequired",
+        "Hip circumference is required for the female U.S. Navy formula."
+      );
     }
     const sumMinusNeck = waistCm + hipCm - neckCm;
     if (sumMinusNeck <= 0) {
-      throw new Error("Waist plus hip circumference must exceed neck circumference.");
+      throw new LocalizedCalculationError(
+        "bodyFatFemaleSumNeck",
+        "Waist plus hip circumference must exceed neck circumference."
+      );
     }
     bodyFatPercent =
       495 /
@@ -302,7 +329,10 @@ export function calculateProteinIntake(
   goal: ProteinGoal
 ): ProteinResult {
   if (weightKg <= 0) {
-    throw new Error("Weight must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "proteinWeightNonPositive",
+      "Weight must be greater than zero."
+    );
   }
   const ranges: Record<ProteinGoal, [number, number]> = {
     general: [0.8, 1.0],
@@ -337,10 +367,16 @@ export function calculateWaterIntake(
   climate: ClimateType
 ): WaterIntakeResult {
   if (weightKg <= 0) {
-    throw new Error("Weight must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "waterWeightNonPositive",
+      "Weight must be greater than zero."
+    );
   }
   if (exerciseMinutesPerDay < 0 || exerciseMinutesPerDay > 480) {
-    throw new Error("Daily exercise minutes must be between 0 and 480.");
+    throw new LocalizedCalculationError(
+      "waterExerciseRange",
+      "Daily exercise minutes must be between 0 and 480."
+    );
   }
   // Baseline ~33 ml/kg + ~350 ml per 30 min activity + ~300 ml warm climate adjustment
   const baseMl = weightKg * 33;
@@ -373,14 +409,23 @@ export function convertPregnancyWeeksToMonths(
   days: number
 ): PregnancyWeeksMonthsResult {
   if (weeks < 0 || weeks > 42) {
-    throw new Error("Pregnancy weeks should be between 0 and 42.");
+    throw new LocalizedCalculationError(
+      "pregnancyWeeksRange",
+      "Pregnancy weeks should be between 0 and 42."
+    );
   }
   if (days < 0 || days > 6) {
-    throw new Error("Additional days must be between 0 and 6.");
+    throw new LocalizedCalculationError(
+      "pregnancyDaysRange",
+      "Additional days must be between 0 and 6."
+    );
   }
   const totalDays = weeks * 7 + days;
   if (totalDays > 294) {
-    throw new Error("Gestational age cannot exceed 42 weeks (294 days).");
+    throw new LocalizedCalculationError(
+      "pregnancyMaxDays",
+      "Gestational age cannot exceed 42 weeks (294 days)."
+    );
   }
   // Standard clinical grouping across a 40-week (9-month) term (~4.33 weeks/month)
   const approximateMonth = Math.min(9, Math.max(1, Math.ceil((weeks + days / 7) / 4.33)));
@@ -421,10 +466,14 @@ export interface PregnancyEstimateResult {
 export function calculatePregnancyDueDate(
   lmpUTC: Date,
   todayUTC: Date,
-  cycleLengthDays = 28
+  cycleLengthDays = 28,
+  intlLocale = "en-US"
 ): PregnancyEstimateResult {
   if (cycleLengthDays < 21 || cycleLengthDays > 35) {
-    throw new Error("Average cycle length adjustment supports 21 to 35 days.");
+    throw new LocalizedCalculationError(
+      "pregnancyCycleRange",
+      "Average cycle length adjustment supports 21 to 35 days."
+    );
   }
   const msPerDay = 86_400_000;
   const cycleAdjustment = cycleLengthDays - 28;
@@ -436,10 +485,16 @@ export function calculatePregnancyDueDate(
     (todayUTC.getTime() - lmpUTC.getTime()) / msPerDay
   );
   if (rawElapsed < 0) {
-    throw new Error("Last menstrual period date cannot be in the future.");
+    throw new LocalizedCalculationError(
+      "pregnancyLmpFuture",
+      "Last menstrual period date cannot be in the future."
+    );
   }
   if (rawElapsed > 310) {
-    throw new Error("Last menstrual period date is more than 44 weeks ago.");
+    throw new LocalizedCalculationError(
+      "pregnancyLmpTooOld",
+      "Last menstrual period date is more than 44 weeks ago."
+    );
   }
 
   const adjustedElapsed = Math.max(0, rawElapsed - cycleAdjustment);
@@ -457,9 +512,9 @@ export function calculatePregnancyDueDate(
 
   return {
     dueDateISO: formatISODateUTC(dueDateUTC),
-    dueDateReadable: formatReadableDateUTC(dueDateUTC),
+    dueDateReadable: formatReadableDateUTC(dueDateUTC, intlLocale),
     lmpISO: formatISODateUTC(lmpUTC),
-    lmpReadable: formatReadableDateUTC(lmpUTC),
+    lmpReadable: formatReadableDateUTC(lmpUTC, intlLocale),
     gestationalWeeks,
     gestationalDays,
     totalDaysPregnant: adjustedElapsed,
@@ -473,11 +528,12 @@ export function calculatePregnancyDueDate(
 /* 11. Pregnancy Calculator (LMP or Due Date method) */
 export function calculatePregnancyFromDueDate(
   dueDateUTC: Date,
-  todayUTC: Date
+  todayUTC: Date,
+  intlLocale = "en-US"
 ): PregnancyEstimateResult {
   const msPerDay = 86_400_000;
   const lmpUTC = new Date(dueDateUTC.getTime() - 280 * msPerDay);
-  return calculatePregnancyDueDate(lmpUTC, todayUTC, 28);
+  return calculatePregnancyDueDate(lmpUTC, todayUTC, 28, intlLocale);
 }
 
 /* 12. Ovulation Calculator */
@@ -494,10 +550,14 @@ export interface OvulationResult {
 
 export function calculateOvulation(
   lmpUTC: Date,
-  cycleLengthDays: number
+  cycleLengthDays: number,
+  intlLocale = "en-US"
 ): OvulationResult {
   if (cycleLengthDays < 21 || cycleLengthDays > 45) {
-    throw new Error("Cycle length must be between 21 and 45 days.");
+    throw new LocalizedCalculationError(
+      "ovulationCycleRange",
+      "Cycle length must be between 21 and 45 days."
+    );
   }
   const msPerDay = 86_400_000;
   const nextPeriodUTC = new Date(lmpUTC.getTime() + cycleLengthDays * msPerDay);
@@ -508,12 +568,12 @@ export function calculateOvulation(
 
   return {
     nextPeriodISO: formatISODateUTC(nextPeriodUTC),
-    nextPeriodReadable: formatReadableDateUTC(nextPeriodUTC),
+    nextPeriodReadable: formatReadableDateUTC(nextPeriodUTC, intlLocale),
     estimatedOvulationISO: formatISODateUTC(ovulationUTC),
-    estimatedOvulationReadable: formatReadableDateUTC(ovulationUTC),
+    estimatedOvulationReadable: formatReadableDateUTC(ovulationUTC, intlLocale),
     fertileWindowStartISO: formatISODateUTC(fertileStartUTC),
-    fertileWindowStartReadable: formatReadableDateUTC(fertileStartUTC),
+    fertileWindowStartReadable: formatReadableDateUTC(fertileStartUTC, intlLocale),
     fertileWindowEndISO: formatISODateUTC(fertileEndUTC),
-    fertileWindowEndReadable: formatReadableDateUTC(fertileEndUTC),
+    fertileWindowEndReadable: formatReadableDateUTC(fertileEndUTC, intlLocale),
   };
 }

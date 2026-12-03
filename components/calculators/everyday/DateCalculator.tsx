@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { trackEvent } from "@/lib/analytics/ga4";
 import {
@@ -9,8 +10,10 @@ import {
   DateShiftResult,
 } from "@/lib/calculations/everyday";
 import { LAST_EDITORIAL_REVIEW } from "@/lib/constants/calculators";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import {
   formatISODateUTC,
+  formatTemplate,
   parseISODateUTC,
   parseNumberInput,
 } from "@/lib/validation/inputs";
@@ -23,6 +26,10 @@ function todayISO(): string {
 }
 
 export function DateCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const c = ui.calculators.date;
+
   const [startDate, setStartDate] = useState(LAST_EDITORIAL_REVIEW);
   const [operation, setOperation] = useState<"add" | "subtract">("add");
   const [years, setYears] = useState("0");
@@ -31,36 +38,42 @@ export function DateCalculator() {
   const [days, setDays] = useState("14");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DateShiftResult | null>(() => {
-    const parsed = parseISODateUTC(LAST_EDITORIAL_REVIEW, "Start date");
+    const parsed = parseISODateUTC(LAST_EDITORIAL_REVIEW, c.startDateLabel, ui.validation);
     return parsed.ok
-      ? calculateDateShift({
-          startDateUTC: parsed.value,
-          operation: "add",
-          years: 0,
-          months: 1,
-          weeks: 0,
-          days: 14,
-        })
+      ? calculateDateShift(
+          {
+            startDateUTC: parsed.value,
+            operation: "add",
+            years: 0,
+            months: 1,
+            weeks: 0,
+            days: 14,
+          },
+          intlLocale
+        )
       : null;
   });
 
   useEffect(() => {
     const iso = todayISO();
     setStartDate(iso);
-    const parsed = parseISODateUTC(iso, "Start date");
+    const parsed = parseISODateUTC(iso, c.startDateLabel, ui.validation);
     if (parsed.ok) {
       setResult(
-        calculateDateShift({
-          startDateUTC: parsed.value,
-          operation: "add",
-          years: 0,
-          months: 1,
-          weeks: 0,
-          days: 14,
-        })
+        calculateDateShift(
+          {
+            startDateUTC: parsed.value,
+            operation: "add",
+            years: 0,
+            months: 1,
+            weeks: 0,
+            days: 14,
+          },
+          intlLocale
+        )
       );
     }
-  }, []);
+  }, [c.startDateLabel, intlLocale, ui.validation]);
 
   const runCalculation = (
     nextDate = startDate,
@@ -71,31 +84,39 @@ export function DateCalculator() {
     nextD = days
   ) => {
     trackEvent("calculator_used", { calculator: "date-calculator" });
-    const parsedDate = parseISODateUTC(nextDate, "Start date");
+    const parsedDate = parseISODateUTC(nextDate, c.startDateLabel, ui.validation);
     if (!parsedDate.ok) {
       setError(parsedDate.error);
       setResult(null);
       return;
     }
-    const y = parseNumberInput(nextY === "" ? "0" : nextY, "Years", {
+    const y = parseNumberInput(nextY === "" ? "0" : nextY, c.yearsLabel, {
       allowNegative: false,
       integer: true,
       max: 200,
+      locale,
+      messages: ui.validation,
     });
-    const m = parseNumberInput(nextM === "" ? "0" : nextM, "Months", {
+    const m = parseNumberInput(nextM === "" ? "0" : nextM, c.monthsLabel, {
       allowNegative: false,
       integer: true,
       max: 2400,
+      locale,
+      messages: ui.validation,
     });
-    const w = parseNumberInput(nextW === "" ? "0" : nextW, "Weeks", {
+    const w = parseNumberInput(nextW === "" ? "0" : nextW, c.weeksLabel, {
       allowNegative: false,
       integer: true,
       max: 10000,
+      locale,
+      messages: ui.validation,
     });
-    const d = parseNumberInput(nextD === "" ? "0" : nextD, "Days", {
+    const d = parseNumberInput(nextD === "" ? "0" : nextD, c.daysLabel, {
       allowNegative: false,
       integer: true,
       max: 50000,
+      locale,
+      messages: ui.validation,
     });
     for (const check of [y, m, w, d]) {
       if (!check.ok) {
@@ -106,14 +127,17 @@ export function DateCalculator() {
     }
     if (!y.ok || !m.ok || !w.ok || !d.ok) return;
 
-    const res = calculateDateShift({
-      startDateUTC: parsedDate.value,
-      operation: nextOp,
-      years: y.value,
-      months: m.value,
-      weeks: w.value,
-      days: d.value,
-    });
+    const res = calculateDateShift(
+      {
+        startDateUTC: parsedDate.value,
+        operation: nextOp,
+        years: y.value,
+        months: m.value,
+        weeks: w.value,
+        days: d.value,
+      },
+      intlLocale
+    );
     setError(null);
     setResult(res);
     trackEvent("calculation_completed", { calculator: "date-calculator" });
@@ -132,26 +156,30 @@ export function DateCalculator() {
 
   return (
     <CalculatorShell
-      title="Date Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Resulting Date: ${result.dayOfWeek}, ${result.resultDateReadable} (${result.resultDateISO})`
+          ? formatTemplate(c.shareTemplate, {
+              weekday: result.dayOfWeek,
+              date: result.resultDateReadable,
+              iso: result.resultDateISO,
+            })
           : undefined
       }
       resultSlot={
         result && (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Resulting Calendar Date
+              {c.resultHeading}
             </p>
             <p className="mt-1 text-2xl sm:text-3xl font-bold text-slate-900">
               {result.dayOfWeek}, {result.resultDateReadable}
             </p>
             <p className="mt-1 font-mono text-xs text-slate-600 tabular-nums">
-              ISO Date: {result.resultDateISO}
+              {c.isoDateLabel}: {result.resultDateISO}
             </p>
           </div>
         )
@@ -163,11 +191,11 @@ export function DateCalculator() {
             htmlFor="date-calc-start"
             className="block text-sm font-semibold text-slate-800"
           >
-            Start Date
+            {c.startDateLabel}
           </label>
           <DatePicker
             id="date-calc-start"
-            ariaLabel="Start Date"
+            ariaLabel={c.startDateLabel}
             value={startDate}
             minYear={1900}
             maxYear={2100}
@@ -180,7 +208,7 @@ export function DateCalculator() {
 
         <div>
           <span className="block text-sm font-semibold text-slate-800">
-            Operation
+            {c.operationLabel}
           </span>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             <button
@@ -195,7 +223,7 @@ export function DateCalculator() {
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              Add (+)
+              {c.addOption}
             </button>
             <button
               type="button"
@@ -209,7 +237,7 @@ export function DateCalculator() {
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              Subtract (−)
+              {c.subtractOption}
             </button>
           </div>
         </div>
@@ -217,10 +245,10 @@ export function DateCalculator() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { id: "dc-years", label: "Years", val: years, set: setYears, idx: 0 },
-          { id: "dc-months", label: "Months", val: months, set: setMonths, idx: 1 },
-          { id: "dc-weeks", label: "Weeks", val: weeks, set: setWeeks, idx: 2 },
-          { id: "dc-days", label: "Days", val: days, set: setDays, idx: 3 },
+          { id: "dc-years", label: c.yearsLabel, val: years, set: setYears, idx: 0 },
+          { id: "dc-months", label: c.monthsLabel, val: months, set: setMonths, idx: 1 },
+          { id: "dc-weeks", label: c.weeksLabel, val: weeks, set: setWeeks, idx: 2 },
+          { id: "dc-days", label: c.daysLabel, val: days, set: setDays, idx: 3 },
         ].map((field) => (
           <div key={field.id}>
             <label
@@ -231,9 +259,8 @@ export function DateCalculator() {
             </label>
             <input
               id={field.id}
-              type="number"
-              min="0"
-              step="1"
+              type="text"
+              inputMode="numeric"
               value={field.val}
               onChange={(e) => {
                 const v = e.target.value;

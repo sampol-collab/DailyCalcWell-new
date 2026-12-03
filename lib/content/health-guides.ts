@@ -72,39 +72,39 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "bmr-calculator": {
     intro:
-      "Basal Metabolic Rate (BMR) estimates the minimum calories your body uses each day at complete rest to sustain breathing, circulation, temperature regulation, and cellular repair. This calculator implements the Mifflin-St Jeor equation in metric or imperial units.",
+      "Basal Metabolic Rate (BMR) measures only your resting calorie burn—the energy needed to power breathing, heart circulation, brain function, and core temperature while completely at rest. Use this BMR tool to find your physiological baseline via the Mifflin-St Jeor equation, then step up to our TDEE Calculator to layer in daily movement or our Calorie Calculator to set a weight-change target.",
     resultExplanation:
-      "Your BMR is reported in kilocalories (kcal) per day. Because almost nobody remains completely motionless all day, BMR is only your resting baseline; multiply it by an activity factor in our TDEE Calculator to estimate total daily energy burn.",
+      "Your BMR is reported in kilocalories (kcal) per day. Because everyday walking, fidgeting, digestion, and exercise raise total daily burn well above BMR, treat this resting figure as a lower reference point rather than a daily food budget.",
     formulaTitle: "Mifflin-St Jeor BMR Equation (1990)",
     formulas: [
       "Men: BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) + 5",
       "Women: BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) − 161",
     ],
     stepByStep: [
-      "Convert height to centimetres and weight to kilograms if entered in imperial units.",
-      "Compute (10 × weight) + (6.25 × height) − (5 × age).",
-      "Add +5 for male or subtract 161 for female as specified by the Mifflin-St Jeor equation.",
+      "Convert height from feet/inches to centimetres and weight from pounds to kilograms when using imperial inputs.",
+      "Multiply weight (kg) by 10, height (cm) by 6.25, and age (years) by 5.",
+      "Combine (weight term + height term − age term), then add +5 for male or subtract 161 for female.",
     ],
     workedExample: {
-      title: "Mifflin-St Jeor Calculation",
-      scenario: "A 30-year-old woman who is 165 cm tall and weighs 62 kg.",
+      title: "Mifflin-St Jeor Resting Baseline",
+      scenario: "A 30-year-old woman who is 165 cm (5 ft 5 in) tall and weighs 62 kg (137 lb).",
       calculationSteps: [
-        "10 × 62 = 620.",
-        "6.25 × 165 = 1,031.25.",
-        "5 × 30 = 150.",
-        "620 + 1,031.25 − 150 − 161 = 1,340.25 kcal/day.",
+        "Weight contribution: 10 × 62 = 620.",
+        "Height contribution: 6.25 × 165 = 1,031.25.",
+        "Age deduction: 5 × 30 = 150.",
+        "Resting BMR: 620 + 1,031.25 − 150 − 161 = 1,340.25 kcal/day.",
       ],
-      outcome: "Estimated BMR is approximately 1,340 kcal/day.",
+      outcome: "Estimated resting BMR is approximately 1,340 kcal/day (before adding daily movement).",
     },
     howToUse: [
-      "Choose Metric or Imperial units.",
-      "Select the sex constant used by the Mifflin-St Jeor equation, then enter age, height, and weight.",
-      "Use the resulting BMR with our TDEE or Calorie Calculator to estimate daily energy intake.",
+      "Toggle between Metric (cm/kg) and Imperial (ft/in/lb).",
+      "Select the sex constant and enter age (15–110), height, and current weight.",
+      "Multiply BMR by an activity tier in the TDEE Calculator to estimate maintenance calories.",
     ],
     assumptionsAndLimitations: [
-      "Predictive equations like Mifflin-St Jeor are statistical averages that can vary by ±10% or more from indirect calorimetry measurements.",
-      "The formula does not directly account for lean muscle mass, thyroid conditions, pregnancy, lactation, or acute illness.",
-      "The sex input selects the biological constant (+5 vs −161) established in the original 1990 study.",
+      "Predictive equations like Mifflin-St Jeor reflect population averages and typically fall within ±10% of indirect calorimetry for healthy adults, with wider variance at extreme muscularity or obesity.",
+      "Does not directly factor lean muscle percentage, thyroid disorders, medications, pregnancy, or breastfeeding.",
+      "Eating chronically at or below BMR without medical supervision can cause fatigue, muscle loss, and micronutrient deficiencies.",
     ],
     medicalDisclaimer:
       "BMR figures are mathematical estimates for educational planning, not a medical assessment. Never restrict daily food intake below your BMR without clinical supervision.",
@@ -112,12 +112,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "Why does this calculator use the Mifflin-St Jeor formula instead of Harris-Benedict?",
         answer:
-          "Systematic reviews by the Academy of Nutrition and Dietetics found Mifflin-St Jeor to be more accurate across modern populations than the older 1919 Harris-Benedict equation.",
+          "Systematic evaluations by the Academy of Nutrition and Dietetics found Mifflin-St Jeor (1990) to be more accurate across modern populations than the older 1919 Harris-Benedict equation.",
       },
       {
-        question: "Should I eat exactly my BMR calories to lose weight?",
+        question: "Should I eat my BMR calories to lose weight?",
         answer:
-          "Generally no. Your body needs additional energy for everyday movement and digestion. Use TDEE to estimate total burn before applying a moderate, sustainable adjustment.",
+          "Usually no. BMR covers complete bed-rest physiology; daily walking, work, and workouts burn substantial extra energy. Calculate your TDEE first, then apply a moderate deficit.",
+      },
+      {
+        question: "What is the difference between BMR, TDEE, and the Calorie Calculator?",
+        answer:
+          "BMR estimates resting calories only. TDEE multiplies BMR by your activity level to estimate weight-maintenance burn. The Calorie Calculator adds deficit or surplus targets (−250/−500 or +250/+500 kcal) with non-clinical safety floors.",
       },
     ],
     references: [
@@ -131,50 +136,56 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "tdee-calculator": {
     intro:
-      "Total Daily Energy Expenditure (TDEE) estimates how many calories your body burns over 24 hours by combining your resting Basal Metabolic Rate (BMR) with daily physical movement and structured exercise.",
+      "Total Daily Energy Expenditure (TDEE) estimates your real-world maintenance calories—the total energy your body burns every 24 hours across resting metabolism, walking, digesting food, and structured workouts. Built on Mifflin-St Jeor BMR scaled by five standard activity tiers.",
     resultExplanation:
-      "The primary output shows your estimated maintenance calories—the daily intake that roughly maintains current body weight—alongside your underlying Mifflin-St Jeor BMR and selected activity multiplier.",
-    formulaTitle: "TDEE Estimation Formula",
+      "Your headline figure shows estimated maintenance TDEE alongside the resting BMR component and active multiplier so you can compare how much of your burn comes from movement versus baseline physiology.",
+    formulaTitle: "TDEE & Activity Multiplier Formula",
     formulas: [
       "TDEE = BMR (Mifflin-St Jeor) × Activity Multiplier",
-      "Multipliers: Sedentary 1.2 · Light 1.375 · Moderate 1.55 · Very Active 1.725 · Extra Active 1.9",
+      "Activity Tiers: Sedentary 1.2 · Light 1.375 · Moderate 1.55 · Very Active 1.725 · Extra Active 1.9",
     ],
     stepByStep: [
-      "Calculate BMR using age, sex constant, height, and weight.",
-      "Select the activity tier that best reflects your average week (not just your most active day).",
-      "Multiply BMR by the activity factor to estimate maintenance energy expenditure.",
+      "Compute resting BMR from sex constant, age, height, and body weight.",
+      "Choose the activity multiplier matching your full week (accounting for both desk hours and workouts).",
+      "Multiply BMR by the chosen factor to estimate 24-hour maintenance calories.",
     ],
     workedExample: {
-      title: "Moderately Active Adult TDEE",
+      title: "Moderately Active Adult Maintenance TDEE",
       scenario:
-        "A 32-year-old man (178 cm, 78 kg) exercises moderately 4 days per week (1.55 multiplier).",
+        "A 32-year-old man (178 cm, 78 kg) works a mixed job and exercises moderately 4 days a week (1.55 multiplier).",
       calculationSteps: [
-        "BMR = (10 × 78) + (6.25 × 178) − (5 × 32) + 5 = 780 + 1,112.5 − 160 + 5 = 1,738 kcal/day.",
-        "TDEE = 1,738 × 1.55 = 2,693 kcal/day.",
+        "Resting BMR = (10 × 78) + (6.25 × 178) − (5 × 32) + 5 = 780 + 1,112.5 − 160 + 5 = 1,738 kcal/day.",
+        "Daily Maintenance Burn (TDEE) = 1,738 × 1.55 = 2,693 kcal/day.",
       ],
       outcome: "Estimated maintenance TDEE is approximately 2,693 kcal/day.",
     },
     howToUse: [
-      "Select Metric or Imperial units and enter your body metrics.",
-      "Choose your realistic average weekly activity level.",
-      "Review estimated BMR and maintenance TDEE.",
+      "Select Metric or Imperial units and enter age, sex factor, height, and weight.",
+      "Select your realistic weekly average activity tier—avoid picking 'Very Active' unless you combine high daily step counts with intense training.",
+      "Use the Calorie Calculator next if you want automated −250/−500 kcal weight-loss or gain targets.",
     ],
     assumptionsAndLimitations: [
-      "People often overestimate activity levels; if you work a desk job and walk 30 minutes a few times a week, Lightly Active (1.375) is usually closer than Moderately Active.",
-      "TDEE is an initial estimate. Monitoring weight trends over 2–4 weeks provides far better personal calibration.",
+      "Overestimating activity is the #1 error in TDEE estimation: an office worker exercising 45 minutes three times weekly generally aligns with Lightly Active (1.375) rather than Moderately Active (1.55).",
+      "TDEE assumes weight stability; track 2–4 weeks of morning scale averages and intake to fine-tune your personal maintenance number.",
+      "Pregnancy, lactation, endocrine conditions, and NEAT (non-exercise movement) create individual variation beyond fixed multipliers.",
     ],
     medicalDisclaimer:
       "TDEE estimates are informational approximations and do not account for metabolic disorders, medications, pregnancy, or breastfeeding.",
     faqs: [
       {
-        question: "Which activity level should a desk worker who goes to the gym 3 times a week choose?",
+        question: "Which activity tier fits an office worker who goes to the gym 3 times per week?",
         answer:
-          "Most desk workers who train 2–3 times weekly fit best in Lightly Active (1.375) or Moderately Active (1.55), depending on daily step counts outside the gym.",
+          "If most waking hours are spent sitting at a desk, Lightly Active (1.375) is usually the safest starting point; step up to Moderately Active (1.55) only if you also walk 8,000+ steps daily.",
       },
       {
-        question: "What is the difference between BMR and TDEE?",
+        question: "How is TDEE different from BMR and the Calorie Calculator?",
         answer:
-          "BMR estimates calories burned at complete rest, whereas TDEE adds calories burned through walking, work, digestion, and exercise.",
+          "BMR reflects complete rest only, TDEE adds daily movement to estimate maintenance calories, and our Calorie Calculator builds weight-loss or weight-gain calorie targets on top of TDEE.",
+      },
+      {
+        question: "Should I subtract calories I see burned on a fitness watch from my food log on top of TDEE?",
+        answer:
+          "No. Because the TDEE activity multiplier already averages your weekly exercise into daily burn, also eating back smartwatch workout calories often double-counts exercise energy.",
       },
     ],
     references: [
@@ -188,38 +199,39 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "calorie-calculator": {
     intro:
-      "Estimate your daily calorie requirements whether your goal is maintaining weight, gradual weight reduction, or steady weight gain. Built on the Mifflin-St Jeor equation and standard activity multipliers with conservative safety floors.",
+      "Plan your daily calorie intake target for steady weight loss, weight maintenance, or gradual weight gain. Combines Mifflin-St Jeor BMR and weekly activity levels with conservative ±250 and ±500 kcal adjustments and built-in minimum calorie floors.",
     resultExplanation:
-      "You will see both your estimated maintenance calories (TDEE) and your goal-adjusted daily calorie estimate. To discourage unsafe crash dieting, weight-loss targets never drop below standard non-clinical floors (1,200 kcal for women, 1,500 kcal for men) without flagging a clear note.",
-    formulaTitle: "Goal-Adjusted Calorie Estimate",
+      "Both your estimated maintenance intake (TDEE) and goal-adjusted calorie target are displayed side by side. To discourage aggressive under-eating, weight-loss targets automatically clamp at standard non-clinical minimums (1,200 kcal/day for female inputs and 1,500 kcal/day for male inputs) with a visible safety note whenever the floor triggers.",
+    formulaTitle: "Goal-Adjusted Calorie & Safety Floor Formulas",
     formulas: [
-      "Maintenance = Mifflin-St Jeor BMR × Activity Multiplier",
-      "Mild Loss / Loss = Maintenance − 250 or −500 kcal/day (floored at 1,200 / 1,500 kcal)",
-      "Mild Gain / Gain = Maintenance + 250 or +500 kcal/day",
+      "Maintenance (TDEE) = Mifflin-St Jeor BMR × Activity Multiplier",
+      "Mild / Moderate Loss = max(Floor [1,200 or 1,500 kcal], TDEE − 250 or −500 kcal)",
+      "Mild / Moderate Gain = TDEE + 250 or +500 kcal",
     ],
     stepByStep: [
-      "Compute BMR from age, sex factor, height, and weight.",
-      "Multiply by your weekly activity factor to establish maintenance calories.",
-      "Apply a moderate daily energy adjustment (+/− 250 or +/− 500 kcal) matching your selected pace.",
+      "Calculate resting BMR using age, sex constant, height, and weight.",
+      "Multiply by your weekly activity factor to establish maintenance burn (TDEE).",
+      "Apply your selected daily deficit (−250 or −500 kcal) or surplus (+250 or +500 kcal), enforcing the non-clinical calorie floor on weight-loss goals.",
     ],
     workedExample: {
-      title: "Moderate Weight-Loss Target",
+      title: "Moderate 500 kcal Deficit for Gradual Fat Loss",
       scenario:
-        "An adult with an estimated TDEE of 2,200 kcal/day selects a steady weight-loss goal (−500 kcal/day).",
+        "An adult with an estimated TDEE of 2,200 kcal/day selects Moderate Weight Loss (−500 kcal/day).",
       calculationSteps: [
-        "Maintenance calories = 2,200 kcal/day.",
-        "Goal adjustment = 2,200 − 500 = 1,700 kcal/day.",
+        "Maintenance burn (TDEE) = 2,200 kcal/day.",
+        "Goal subtraction = 2,200 − 500 = 1,700 kcal/day (above both 1,200 and 1,500 floors).",
       ],
-      outcome: "Estimated daily target is 1,700 kcal/day.",
+      outcome: "Estimated daily intake target is 1,700 kcal/day.",
     },
     howToUse: [
-      "Choose Metric or Imperial units and enter age, sex constant, height, and weight.",
-      "Select your weekly activity level and weight goal.",
-      "Review both maintenance calories and the goal-adjusted estimate.",
+      "Select Metric or Imperial units and enter age, sex constant, height, and body weight.",
+      "Choose your average weekly activity level honestly, then pick one of five weight goals.",
+      "Pair your calorie goal with adequate protein via the Protein Calculator to help preserve lean mass during a deficit.",
     ],
     assumptionsAndLimitations: [
-      "Calorie adjustments are simplified averages; real weight changes fluctuate with water balance, hormonal cycles, and metabolic adaptation.",
-      "Very low-calorie diets (<1,200 kcal for women or <1,500 kcal for men) carry nutritional deficiency risks and require direct medical supervision.",
+      "While 500 kcal/day roughly corresponds to ~0.45 kg (1 lb) per week in textbook arithmetic, real weight trends fluctuate with glycogen, water retention, sodium, and adaptive thermogenesis.",
+      "Diets below 1,200 kcal (women) or 1,500 kcal (men) raise risks of nutrient gaps, fatigue, and gallstones and require medical supervision.",
+      "Pregnant or breastfeeding individuals, minors, and athletes with clinical eating concerns should consult healthcare professionals rather than using general deficit calculators.",
     ],
     medicalDisclaimer:
       "This calculator provides general educational estimates only and is not a clinical nutrition prescription. Speak with a doctor or registered dietitian before making major dietary changes, especially if pregnant, nursing, or managing a health condition.",
@@ -227,17 +239,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "How do I calculate a safe calorie deficit to lose weight?",
         answer:
-          "First find your daily maintenance calories (TDEE) using the Mifflin-St Jeor equation and activity multiplier, then subtract a moderate 250 to 500 kcal/day deficit while staying above standard safety floors (1,200 kcal for women, 1,500 kcal for men).",
+          "Estimate daily maintenance calories (TDEE) first, then subtract a sustainable 250 to 500 kcal/day deficit while keeping intake above 1,200 kcal (women) or 1,500 kcal (men).",
       },
       {
         question: "Why does the calculator stop reducing calories below 1,200 or 1,500 kcal?",
         answer:
-          "Public health guidance generally advises against dropping below these thresholds without medical oversight because obtaining essential vitamins, minerals, and protein becomes difficult.",
+          "Public health guidance warns that dropping below those general floors makes meeting daily vitamin, mineral, and essential protein requirements difficult without medical oversight.",
       },
       {
-        question: "How accurate are online calorie calculators?",
+        question: "How does this tool differ from the TDEE Calculator?",
         answer:
-          "Equation-based estimates typically get within 10–15% for most adults. Treat the output as a starting benchmark rather than an exact guarantee.",
+          "The TDEE Calculator focuses specifically on weight-maintenance calories burned across activity tiers, whereas the Calorie Calculator goes one step further to compute deficit and surplus food intake targets.",
       },
     ],
     references: [
@@ -311,37 +323,40 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "body-fat-calculator": {
     intro:
-      "Estimate adult body fat percentage using the U.S. Navy circumference method. Unlike BMI, which only considers total weight and height, circumference equations use tape measurements at the waist, neck, and (for women) hips to approximate adipose tissue.",
+      "Estimate adult body fat percentage, fat mass, and lean body mass using the logarithmic U.S. Navy circumference formula. Unlike BMI—which cannot separate dense muscle from fat—tape measurements around the waist, neck, and (for women) hips offer a practical visual check on central body composition over time.",
     resultExplanation:
-      "The calculator displays estimated body fat percentage, a general reference category note, and—when body weight is provided—estimated fat mass and lean body mass in kg and lb.",
-    formulaTitle: "U.S. Navy Body Fat Equations (Logarithmic)",
+      "The calculator displays estimated body fat percentage alongside general reference categories (Essential Fat, Athletes, Fitness, Average, and Above Average). Adding your current weight splits total weight into estimated Fat Mass and Lean Body Mass in both kilograms and pounds.",
+    formulaTitle: "U.S. Navy Logarithmic Body Fat Equations",
     formulas: [
       "Men: %BF = 495 / (1.0324 − 0.19077 × log₁₀(waist − neck) + 0.15456 × log₁₀(height)) − 450",
       "Women: %BF = 495 / (1.29579 − 0.35004 × log₁₀(waist + hip − neck) + 0.22100 × log₁₀(height)) − 450",
+      "Fat Mass = Weight × (%BF / 100)  |  Lean Body Mass = Weight − Fat Mass",
     ],
     stepByStep: [
-      "Measure height without shoes, neck just below the larynx, waist at the navel (men) or narrowest point (women), and hips at the widest point (women).",
-      "Convert all measurements to centimetres if entered in inches.",
-      "Apply the base-10 logarithmic U.S. Navy equation to estimate body fat percentage.",
+      "Stand upright with relaxed posture; measure height barefoot, neck just below the Adam's apple, waist horizontally at navel level (men) or narrowest natural torso (women), and widest hip circumference (women).",
+      "Convert inch measurements into centimetres (in × 2.54) before evaluating the base-10 logarithm terms.",
+      "Compute body fat percentage and, if body weight is entered, split weight into fat mass and lean mass.",
     ],
     workedExample: {
-      title: "Male Navy Body Fat Estimate",
-      scenario: "Height 178 cm, neck 38 cm, waist 86 cm, weight 76 kg.",
+      title: "Male Circumference Body Composition Check",
+      scenario: "Adult male measuring 178 cm tall, 38 cm neck, 86 cm waist, and 76 kg body weight.",
       calculationSteps: [
-        "Waist − Neck = 86 − 38 = 48 cm.",
-        "Denominator = 1.0324 − 0.19077 × log₁₀(48) + 0.15456 × log₁₀(178) ≈ 1.0598.",
-        "% Body Fat = (495 / 1.0598) − 450 ≈ 17.1%.",
+        "Waist minus neck: 86 − 38 = 48 cm.",
+        "Denominator: 1.0324 − 0.19077 × log₁₀(48) + 0.15456 × log₁₀(178) ≈ 1.0598.",
+        "Estimated body fat: (495 / 1.0598) − 450 ≈ 17.1%.",
+        "Fat vs. lean split: 76 kg × 17.1% ≈ 13.0 kg fat mass and 63.0 kg lean mass.",
       ],
-      outcome: "Estimated body fat is 17.1% (approx. 13.0 kg fat mass and 63.0 kg lean mass).",
+      outcome: "Estimated body fat is 17.1% (approx. 13.0 kg fat mass and 63.0 kg lean body mass).",
     },
     howToUse: [
-      "Select Metric (cm/kg) or Imperial (in/lb) units.",
-      "Choose male or female equation inputs and enter tape measurements.",
-      "Optionally enter weight to see estimated fat mass and lean mass.",
+      "Select Metric (cm/kg) or Imperial (in/lb) units and pick male or female equation inputs.",
+      "Measure consistently in the morning before meals without pulling the tape tight into the skin.",
+      "Track measurements every 2–4 weeks alongside scale weight to monitor waist-to-height progress.",
     ],
     assumptionsAndLimitations: [
-      "Circumference equations have an error margin of roughly ±3% to ±5% compared with DEXA scans.",
-      "Tape tension, posture, breathing, and inconsistent anatomical landmarks significantly affect repeatability.",
+      "Tape-based equations carry a typical error margin of ±3% to ±5% compared with DEXA scans or underwater weighing.",
+      "Small tape errors (even 1–2 cm) from bloating, tape angle, or inhalation noticeably move the output.",
+      "Pair this tool with the BMI Calculator for clinical weight screening or the Protein Calculator when preserving lean mass.",
     ],
     medicalDisclaimer:
       "Circumference-based body fat calculations are rough fitness estimates, not medical body composition diagnostics like DEXA or hydrostatic weighing.",
@@ -349,12 +364,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "Where exactly should I measure my waist for the Navy formula?",
         answer:
-          "For men, measure horizontally at the level of the navel (belly button) after a normal exhale without pulling the tape tight. For women, measure at the narrowest natural waist.",
+          "Men should measure horizontally right across the belly button after a relaxed exhale. Women should measure at the narrowest part of the natural waist while keeping the tape level with the floor.",
       },
       {
         question: "Why is body fat percentage sometimes more informative than BMI?",
         answer:
-          "Two people with the same BMI can carry vastly different amounts of muscle vs. fat. Circumference tracking helps monitor waist changes even when scale weight stays steady.",
+          "BMI uses only height and weight, so strength athletes can register as 'Overweight' despite low body fat, while sedentary individuals can carry high abdominal fat inside a 'Normal' BMI.",
+      },
+      {
+        question: "What if I leave weight blank?",
+        answer:
+          "Weight is optional: leaving it blank still computes body fat percentage cleanly, while entering weight unlocks fat mass and lean body mass estimates.",
       },
     ],
     references: [
@@ -367,35 +387,39 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "protein-calculator": {
     intro:
-      "Protein supports muscle repair, immune function, and satiety. This calculator provides an evidence-informed daily protein range in grams based on your body weight in kilograms or pounds and your general activity level.",
+      "Estimate how many grams of dietary protein per day align with your body weight and training routine. Protein supports muscle protein synthesis, recovery, immune enzymes, and satiety during weight management across both plant-based and omnivorous diets.",
     resultExplanation:
-      "Rather than a single rigid figure, the calculator presents a practical minimum-to-maximum daily gram range and midpoint based on widely cited sports and general nutrition guidelines.",
-    formulaTitle: "Body-Weight Protein Range Method",
+      "Rather than prescribing a single rigid gram count, this tool calculates a realistic daily range (minimum to maximum grams/day) and midpoint based on per-kilogram multipliers anchored to general health and sports nutrition consensus.",
+    formulaTitle: "Per-Kilogram Daily Protein Multipliers",
     formulas: [
-      "General Adult Baseline: 0.8–1.0 g per kg of body weight",
-      "Active Fitness: 1.2–1.5 g/kg  |  Endurance: 1.2–1.6 g/kg  |  Strength Training: 1.6–2.0 g/kg",
+      "General Adult Baseline (Sedentary): 0.8–1.0 g/kg body weight",
+      "Light / Active Fitness: 1.2–1.5 g/kg  |  Endurance Sports: 1.2–1.6 g/kg",
+      "Strength / Muscle Gain: 1.6–2.0 g/kg",
     ],
     stepByStep: [
-      "Convert body weight from pounds to kilograms if needed (lb × 0.4536).",
-      "Multiply weight in kg by the lower and upper factors for your selected activity goal.",
+      "Convert body weight from pounds to kilograms if needed (lb × 0.45359237).",
+      "Multiply weight in kilograms by the lower and upper activity-goal bounds to establish your daily gram range.",
+      "Divide your daily target across 3–4 balanced meals for comfortable digestion and absorption.",
     ],
     workedExample: {
-      title: "Active Adult Protein Range",
-      scenario: "A 70 kg (154 lb) adult who runs and trains regularly selects Active Fitness (1.2–1.5 g/kg).",
+      title: "Active Fitness Daily Protein Target",
+      scenario: "A 70 kg (154 lb) adult exercising 4 days per week selects Active Fitness (1.2–1.5 g/kg).",
       calculationSteps: [
-        "Lower bound: 70 × 1.2 = 84 g/day.",
-        "Upper bound: 70 × 1.5 = 105 g/day.",
+        "Lower bound: 70 kg × 1.2 g/kg = 84 g/day.",
+        "Upper bound: 70 kg × 1.5 g/kg = 105 g/day.",
+        "Midpoint: (84 + 105) / 2 = 94.5 ≈ 95 g/day.",
       ],
-      outcome: "Estimated daily protein range is 84–105 g/day (midpoint 95 g).",
+      outcome: "Estimated daily protein intake range is 84–105 g/day (midpoint 95 g/day).",
     },
     howToUse: [
-      "Choose Metric (kg) or Imperial (lb) and enter your body weight.",
-      "Select the activity or fitness goal closest to your routine.",
-      "Review your estimated daily gram range.",
+      "Toggle Metric (kg) or Imperial (lb) and enter your current body weight.",
+      "Pick the goal tier closest to your weekly training volume.",
+      "Match your protein plan with daily hydration using our Water Intake Calculator or total calorie goals via our Calorie Calculator.",
     ],
     assumptionsAndLimitations: [
-      "People with kidney disease, liver conditions, or specialized medical diets should follow clinician-prescribed protein targets rather than general fitness multipliers.",
-      "For individuals with high body fat percentages, protein multipliers applied to total body weight may overestimate needs compared with lean-mass-adjusted estimates.",
+      "Individuals with chronic kidney disease (CKD), liver conditions, or medically prescribed low-protein diets must follow clinical limits from a physician or renal dietitian rather than sports multipliers.",
+      "Because multipliers apply to total body weight, individuals with higher body fat percentages often achieve better accuracy by calculating against estimated lean weight or target healthy weight.",
+      "Pregnancy, breastfeeding, and older adults (65+) can alter protein requirements; consult a qualified healthcare provider.",
     ],
     medicalDisclaimer:
       "Protein ranges shown are general educational guidelines, not individualized medical nutrition therapy. Consult a healthcare professional or registered dietitian if you have kidney or metabolic conditions.",
@@ -403,12 +427,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "What is the standard Recommended Dietary Allowance (RDA) for protein?",
         answer:
-          "The general baseline RDA for sedentary adults is 0.8 grams per kilogram of body weight per day, intended to prevent deficiency rather than maximize athletic recovery.",
+          "For healthy sedentary adults, the standard baseline RDA is 0.8 grams per kilogram of body weight per day—designed to cover basic physiological needs rather than maximize resistance-training recovery.",
       },
       {
-        question: "Does plant-based vs. animal protein change the total grams?",
+        question: "How should someone with higher body fat estimate protein needs?",
         answer:
-          "The gram target remains similar, though people relying solely on plant sources often spread varied legumes, soy, grains, and nuts across meals to cover all essential amino acids.",
+          "Using your Ideal Weight or Lean Body Mass (via our Body Fat Calculator) instead of high total scale weight often prevents inflated protein estimates.",
+      },
+      {
+        question: "Does plant-based vs. animal protein change the daily gram target?",
+        answer:
+          "Total gram ranges are similar, though vegans and vegetarians often combine diverse sources (lentils, tofu, tempeh, chickpeas, quinoa, nuts, and seeds) and aim slightly toward the upper half of their range.",
       },
     ],
     references: [
@@ -422,52 +451,58 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "water-intake-calculator": {
     intro:
-      "Daily fluid needs vary considerably between a cool indoor workday and a hot, humid afternoon outdoors. This tool provides a baseline daily hydration estimate adjusted for body weight, exercise duration, and climate.",
+      "Estimate how much fluid to drink each day based on body weight, daily exercise duration, and local climate conditions. Displays your target in liters, milliliters, US fluid ounces, and standard 8-ounce cups so you can measure easily with any water bottle worldwide.",
     resultExplanation:
-      "Your estimate is shown in liters, milliliters, US fluid ounces, and 8-ounce cups so it is easy to track with any bottle or cup size worldwide.",
-    formulaTitle: "Weight & Activity Hydration Heuristic",
+      "Total daily fluid needs combine a body-weight hydration baseline (~33 mL/kg) with extra sweat-replacement fluid for active minutes and warm or humid environments. Remember that roughly 20% of total water typically comes from water-rich foods like fruits, vegetables, and soups.",
+    formulaTitle: "Weight, Exercise & Climate Hydration Formula",
     formulas: [
-      "Base Fluid (mL) = Body Weight (kg) × 33 mL",
-      "Exercise Addition = (Exercise Minutes / 30) × 350 mL",
+      "Baseline Fluid (mL) = Body Weight (kg) × 33 mL",
+      "Exercise Sweat Addition = (Daily Exercise Minutes / 30) × 350 mL",
       "Warm / Humid Climate Addition = +300 mL",
     ],
     stepByStep: [
-      "Convert body weight to kilograms if entered in pounds.",
-      "Multiply kg by 33 mL to establish a general baseline.",
-      "Add 350 mL per 30 minutes of daily exercise and 300 mL if living or working in a warm climate.",
+      "Convert pounds to kilograms (lb × 0.45359237) if using imperial weight.",
+      "Multiply kg by 33 mL to compute the resting daily baseline.",
+      "Add 350 mL per 30 minutes of exercise plus 300 mL when spending hours in hot or humid weather.",
     ],
     workedExample: {
-      title: "Warm-Climate Hydration Estimate",
-      scenario: "A 68 kg (150 lb) adult exercises 45 minutes in a warm climate.",
+      title: "Warm-Climate Runner Hydration Estimate",
+      scenario: "A 68 kg (150 lb) adult runs or trains 45 minutes a day in a warm climate.",
       calculationSteps: [
-        "Baseline: 68 × 33 = 2,244 mL.",
+        "Body weight baseline: 68 × 33 = 2,244 mL.",
         "Exercise addition: (45 ÷ 30) × 350 = 525 mL.",
-        "Warm climate addition: +300 mL.",
-        "Total: 2,244 + 525 + 300 = 3,069 mL ≈ 3.07 L (104 fl oz).",
+        "Warm/humid climate addition: +300 mL.",
+        "Combined total: 2,244 + 525 + 300 = 3,069 mL ≈ 3.07 L (104 fl oz).",
       ],
-      outcome: "General hydration estimate is approximately 3.07 liters (104 fl oz) per day.",
+      outcome: "Estimated daily hydration target is 3.07 liters (104 US fl oz, or ~13 cups).",
     },
     howToUse: [
       "Select Metric (kg) or Imperial (lb) and enter your weight.",
-      "Enter average daily exercise minutes and select Temperate or Warm/Humid climate.",
-      "Check your daily total in liters, milliliters, fluid ounces, and 8-oz cups.",
+      "Add average daily exercise minutes and choose Temperate or Warm/Humid climate.",
+      "Pace fluid intake steadily across waking hours rather than drinking huge volumes all at once.",
     ],
     assumptionsAndLimitations: [
-      "Approximately 20% of daily fluid intake typically comes from water-rich foods (fruits, vegetables, soups, curries), while the rest comes from beverages.",
-      "Individual hydration needs change during fever, illness, pregnancy, breastfeeding, high-altitude travel, or kidney/heart conditions.",
+      "Patients on medically prescribed fluid restrictions (such as heart failure or dialysis/kidney disease) must strictly follow their doctor's limits.",
+      "Does not automatically model high-altitude travel, fever/illness fluid losses, pregnancy, breastfeeding, or ultra-endurance electrolyte needs.",
+      "Standard cups displayed are 8 US fl oz (~236.6 mL) cups.",
     ],
     medicalDisclaimer:
       "This calculation provides a general wellness estimate and is not a medical prescription. Individuals on fluid-restricted diets (for heart or kidney conditions) must follow their doctor's specific limits.",
     faqs: [
       {
-        question: "Do tea, coffee, and milk count toward daily hydration?",
+        question: "Do tea, coffee, milk, and food count toward daily water intake?",
         answer:
-          "Yes, non-alcoholic beverages and water-rich foods contribute to total fluid intake, though plain water remains the primary calorie-free choice.",
+          "Yes. Plain water is calorie-free and ideal, but herbal tea, moderate coffee, milk, and water-dense fruits and soups all contribute toward total daily hydration.",
       },
       {
         question: "Is drinking too much water dangerous?",
         answer:
-          "Yes. Drinking excessive water rapidly—especially during endurance sports without electrolytes—can dilute blood sodium levels (hyponatremia). Listen to thirst cues and check pale-yellow urine color.",
+          "Yes. Drinking large amounts of plain water rapidly—especially during endurance events without sodium replacement—can cause hyponatremia (diluted blood sodium). Use thirst cues and pale-yellow urine color as practical checks.",
+      },
+      {
+        question: "How does this compare to the '8 glasses a day' rule?",
+        answer:
+          "Eight 8-oz glasses (~1.9 liters) is a casual ballpark that underestimates needs for larger individuals or athletes in hot climates and overestimates needs for smaller sedentary adults.",
       },
     ],
     references: [
@@ -481,37 +516,38 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "pregnancy-weeks-to-months": {
     intro:
-      "Healthcare providers measure pregnancy in weeks from the first day of the last menstrual period (LMP), whereas family and friends usually ask how many months along you are. Convert exact pregnancy weeks and days into an approximate month and trimester here.",
+      "Convert exact gestational age (weeks and extra days) into approximate pregnancy months, current trimester, and 40-week progress percentage. Built specifically for parents comparing clinic week counts against everyday month questions—use our Pregnancy Calculator to count current weeks from a date, or Pregnancy Due Date Calculator to project your EDD from your last period.",
     resultExplanation:
-      "Because an average calendar month is ~30.44 days (about 4.33 weeks) rather than exactly 4 weeks, a 40-week full-term pregnancy spans roughly 9 calendar months plus a week. That is why 12 weeks equals roughly 3 months, 28 weeks marks the start of the third trimester, and 40 weeks completes month 9.",
+      "Because an average calendar month spans 30.44 days (~4.33 weeks) rather than 4.0 weeks, dividing pregnancy weeks by 4 wrongly implies 10 months. Using 4.33 weeks per month maps 40 weeks cleanly across 9 calendar months plus roughly a week.",
     formulaTitle: "40-Week to 9-Month Mapping",
     formulas: [
-      "Total Gestational Days = (Weeks × 7) + Days",
-      "Approximate Pregnancy Month = min(9, ceil((Weeks + Days/7) / 4.33))",
-      "Trimester: 1st (0–13 wks) · 2nd (14–27 wks) · 3rd (28–40+ wks)",
+      "Total Gestational Days = (Weeks × 7) + Extra Days",
+      "Approximate Month = min(9, ceil((Weeks + Days/7) / 4.33))",
+      "Trimester Cutoffs: 1st (0–13w 6d) · 2nd (14w 0d–27w 6d) · 3rd (28w+)",
     ],
     stepByStep: [
-      "Combine completed weeks and extra days into total gestational weeks.",
-      "Divide by 4.33 weeks per average month rather than 4.0 weeks per month (which would wrongly make pregnancy 10 months).",
-      "Classify the week into First, Second, or Third Trimester according to clinical obstetrics cutoffs.",
+      "Combine completed weeks and remaining days (0–6) into fractional weeks.",
+      "Divide by 4.33 weeks per average calendar month (capped at Month 9).",
+      "Classify the week into First (weeks 0–13), Second (weeks 14–27), or Third (week 28+) Trimester under ACOG boundaries.",
     ],
     workedExample: {
-      title: "Converting 24 Weeks and 3 Days",
-      scenario: "A patient is 24 weeks and 3 days pregnant.",
+      title: "Converting 24 Weeks and 3 Days into Months",
+      scenario: "An ultrasound clinic visit notes gestational age as 24 weeks 3 days.",
       calculationSteps: [
-        "Total days = (24 × 7) + 3 = 171 days.",
-        "Decimal weeks = 24 + 3/7 ≈ 24.43 weeks.",
-        "24.43 ÷ 4.33 ≈ 5.64 → Month 6 (Second Trimester).",
+        "Total days = (24 × 7) + 3 = 171 gestational days.",
+        "Decimal weeks = 24 + (3 / 7) ≈ 24.43 weeks.",
+        "24.43 ÷ 4.33 ≈ 5.64 → Month 6 (Second Trimester, 61.1% of 40 weeks).",
       ],
-      outcome: "24 weeks 3 days corresponds to approximately month 6 and the Second Trimester.",
+      outcome: "24 weeks 3 days corresponds to Month 6 and the Second Trimester.",
     },
     howToUse: [
-      "Enter completed gestational weeks (0 to 42) and additional days (0 to 6).",
-      "Read the approximate pregnancy month, trimester, and progress percentage out of 40 weeks.",
+      "Enter completed gestational weeks (0 to 42) and extra days (0 to 6).",
+      "Don't know your current week count yet? Check it first using the Pregnancy Calculator.",
+      "Compare the resulting month, trimester, and progress percentage.",
     ],
     assumptionsAndLimitations: [
-      "Pregnancy months are inherently approximate because calendar months range from 28 to 31 days; clinicians always rely on weeks and days for scheduling tests and monitoring fetal growth.",
-      "Never confuse 4-week lunar months (10 × 28 = 280 days) with standard 30–31 day calendar months.",
+      "Months are inherently approximate because calendar months range from 28 to 31 days; clinicians always track prenatal tests and growth scans in exact weeks and days.",
+      "Assumes a standard 40-week (280-day) full-term reference window.",
     ],
     medicalDisclaimer:
       "This conversion is an educational reference. Always rely on your obstetrician, midwife, or prenatal clinic for official gestational age dating.",
@@ -519,17 +555,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "How many months pregnant is 20 weeks?",
         answer:
-          "Using an average of 4.33 weeks per calendar month, 20 weeks corresponds to roughly 4.6 months (inside month 5) and sits near the middle of the Second Trimester.",
+          "Using 4.33 weeks per calendar month, 20 weeks equals about 4.6 months (inside Month 5) and marks the midpoint of pregnancy in the Second Trimester.",
       },
       {
         question: "Why is pregnancy 40 weeks if 40 divided by 4 is 10?",
         answer:
-          "Only February has exactly 4 weeks (28 days). Most calendar months have 30 or 31 days (~4.33 weeks), so 40 weeks equals about 9 calendar months and 1 week.",
+          "Only non-leap February has 28 days (4 weeks). Every other calendar month has 30 or 31 days (~4.33 weeks), so 40 weeks equals roughly 9 calendar months plus 1 week.",
       },
       {
-        question: "When does the second trimester start?",
+        question: "Which pregnancy tool should I use: Weeks to Months, Due Date, or Pregnancy Calculator?",
         answer:
-          "Under standard ACOG guidelines, the first trimester runs through 13 weeks 6 days, and the second trimester begins at 14 weeks 0 days.",
+          "Use Weeks to Months when you already know your week count (like 24w 3d) and want the month/trimester. Use Pregnancy Due Date Calculator to estimate an EDD from your LMP and cycle length, and Pregnancy Calculator to track current weeks and progress % from LMP or an ultrasound EDD.",
       },
     ],
     references: [
@@ -543,36 +579,38 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "pregnancy-due-date-calculator": {
     intro:
-      "Estimate your expected due date (EDD), current gestational week and day, and trimester based on the first day of your last menstrual period (LMP) and your typical menstrual cycle length.",
+      "Estimate your Expected Due Date (EDD) from the first day of your Last Menstrual Period (LMP) and your typical menstrual cycle length (21–35 days). Best used early in pregnancy before an ultrasound assigns a confirmed due date—if you already have a confirmed due date or want to track current gestational progress %, use our Pregnancy Calculator.",
     resultExplanation:
-      "Using the standard 280-day (40-week) assumption from LMP for a 28-day cycle—adjusted by the difference if your cycle is shorter or longer than 28 days—the tool calculates an estimated due date and current week count.",
-    formulaTitle: "280-Day Clinical Estimation (Naegele's Assumption)",
+      "Standard clinical Naegele-style dating adds 280 days (40 weeks) to LMP for a textbook 28-day cycle and shifts the estimate earlier or later by (Cycle Length − 28) days when regular cycles differ from 28 days.",
+    formulaTitle: "Cycle-Adjusted 280-Day EDD Formula",
     formulas: [
-      "Estimated Due Date = LMP + 280 days + (Cycle Length − 28 days)",
-      "Gestational Age = (Today − LMP) − (Cycle Length − 28 days)",
+      "Estimated Due Date (EDD) = LMP + 280 days + (Cycle Length − 28 days)",
+      "Adjusted Gestational Age = (Today − LMP) − (Cycle Length − 28 days)",
     ],
     stepByStep: [
-      "Start with the first day of your last menstrual period (LMP).",
-      "Add 280 days (40 weeks) to reach the baseline due date.",
-      "Adjust forward or backward if your regular menstrual cycle is longer or shorter than 28 days.",
+      "Anchor the first day of bleeding of your Last Menstrual Period (LMP).",
+      "Add 280 calendar days (40 weeks) to obtain a 28-day cycle baseline due date.",
+      "Add (Cycle Length − 28) days—for instance +4 days for a 32-day cycle or −3 days for a 25-day cycle—to account for shifted ovulation timing.",
     ],
     workedExample: {
-      title: "Standard 28-Day Cycle Due Date",
-      scenario: "First day of last menstrual period was June 1, 2026 with a 28-day cycle.",
+      title: "31-Day Cycle Estimated Due Date",
+      scenario: "Last menstrual period began June 1, 2026 with a regular 31-day cycle.",
       calculationSteps: [
-        "June 1, 2026 + 280 days (40 weeks) = March 8, 2027.",
+        "Baseline 28-day EDD = June 1, 2026 + 280 days = March 8, 2027.",
+        "Cycle adjustment = +(31 − 28) = +3 days.",
+        "Adjusted EDD = March 11, 2027.",
       ],
-      outcome: "Estimated due date is March 8, 2027.",
+      outcome: "Estimated due date is March 11, 2027.",
     },
     howToUse: [
       "Select the first day of your Last Menstrual Period.",
-      "Adjust average cycle length (21–35 days, default 28).",
-      "Review the estimated due date, current gestational week, and trimester.",
+      "Set your usual cycle length between 21 and 35 days (default 28).",
+      "Share your estimate with an obstetric provider; once an early ultrasound confirms a due date, track weekly progress in the Pregnancy Calculator.",
     ],
     assumptionsAndLimitations: [
-      "The 280-day estimate assumes ovulation occurred around day 14 of a 28-day cycle; irregular cycles, late ovulation, or hormonal contraception can shift actual conception dates.",
-      "Only a small fraction of babies arrive on the exact estimated due date; most full-term births occur between 37 and 42 weeks.",
-      "First-trimester ultrasound dating performed by a clinician is generally more accurate than LMP dating alone.",
+      "Assumes ovulation happens 14 days before the next expected period; irregular cycles, recent hormonal birth control, or late ovulation can shift true conception by days or weeks.",
+      "Only roughly 4%–5% of babies arrive on the exact EDD; normal full-term births commonly range from 37 weeks 0 days to 41 weeks 6 days.",
+      "A first-trimester ultrasound crown-rump length (CRL) measurement is the clinical gold standard for pregnancy dating and supersedes LMP calculations when discrepancies occur.",
     ],
     medicalDisclaimer:
       "Due dates generated online are estimates only and cannot replace prenatal care or clinical ultrasound dating. Contact a qualified obstetric provider for confirmed pregnancy dating.",
@@ -580,12 +618,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "How accurate is an LMP-based due date?",
         answer:
-          "It provides a helpful initial estimate when menstrual cycles are regular, but early ultrasound crown-rump length measurements are the clinical gold standard for confirming due dates.",
+          "When periods are regular and the start date is remembered accurately, LMP gives a reliable starting window. Early first-trimester ultrasound remains the clinical standard for confirming or adjusting your official EDD.",
       },
       {
-        question: "Why does the calculation start from my last period instead of conception?",
+        question: "Why does gestational age start from my last period rather than conception?",
         answer:
-          "Because the exact day of ovulation and fertilization is rarely known with certainty, whereas most patients remember the first day of their last menstrual period.",
+          "Because ovulation and fertilization dates are rarely known with precision without fertility monitoring, obstetrics measures from the first day of the last period—meaning weeks 1 and 2 actually precede ovulation.",
+      },
+      {
+        question: "How is this different from the Pregnancy Calculator?",
+        answer:
+          "The Pregnancy Due Date Calculator focuses on projecting your EDD from LMP and cycle length (21–35 days), whereas the Pregnancy Calculator lets you input either LMP or a clinic-confirmed EDD to track current gestational weeks, days remaining, and progress percentage.",
       },
     ],
     references: [
@@ -599,51 +642,56 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "pregnancy-calculator": {
     intro:
-      "Check how many weeks and days pregnant you are today, view your estimated pregnancy progress percentage, and find your trimester using either your Last Menstrual Period (LMP) or an already-confirmed Estimated Due Date.",
+      "Track how many weeks and days pregnant you are today, see remaining days until 40 weeks, check your current trimester, and view overall progress percentage. Supports both Last Menstrual Period (LMP) and ultrasound-confirmed Estimated Due Date (EDD)—whereas our Pregnancy Due Date Calculator is tailored for estimating an initial EDD from variable cycle lengths.",
     resultExplanation:
-      "Every output—gestational weeks and days, trimester, days remaining, and progress percentage—is clearly labeled as an estimate based on a standard 40-week (280-day) gestational timeline.",
-    formulaTitle: "Dual-Method Gestational Age Estimation",
+      "Switching to 'From Estimated Due Date' reverse-anchors your 280-day gestational timeline directly to the due date provided by your clinic, keeping your weekly count aligned with ultrasound dating rather than assuming a 28-day cycle.",
+    formulaTitle: "Dual-Mode Gestational Progress Formulas",
     formulas: [
-      "From LMP: Elapsed Days = Today − LMP  |  Due Date = LMP + 280 days",
-      "From Due Date: Estimated LMP = Due Date − 280 days  |  Elapsed Days = Today − Estimated LMP",
-      "Progress % = (Elapsed Days / 280) × 100",
+      "From LMP: Elapsed Days = Check Date − LMP  |  Estimated Due Date = LMP + 280 days",
+      "From Confirmed EDD: Baseline = EDD − 280 days  |  Elapsed Days = Check Date − Baseline",
+      "Progress % = clamp((Elapsed Days / 280) × 100, 0%, 100%)",
     ],
     stepByStep: [
-      "Choose whether to calculate from your Last Menstrual Period or from an Estimated Due Date given by a clinic.",
-      "The calculator computes elapsed gestational days out of a standard 280-day pregnancy.",
-      "Elapsed days are converted into completed weeks plus remaining days and mapped to Trimester 1, 2, or 3.",
+      "Pick whether to anchor your timeline from Last Menstrual Period or an ultrasound-confirmed Estimated Due Date.",
+      "Compute elapsed gestational days relative to today (or any custom check date).",
+      "Convert elapsed days into completed weeks + remainder days and classify into Trimester 1 (0–13w), 2 (14–27w), or 3 (28w+).",
     ],
     workedExample: {
-      title: "Calculating Current Week from a Confirmed Due Date",
-      scenario: "An ultrasound-confirmed due date is March 15, 2027, checked on November 24, 2026.",
+      title: "Tracking Current Week from an Ultrasound Due Date",
+      scenario: "A clinic confirms an Estimated Due Date of March 15, 2027, checked on November 24, 2026.",
       calculationSteps: [
-        "Estimated LMP baseline = March 15, 2027 − 280 days = June 8, 2026.",
-        "Days elapsed from June 8, 2026 to November 24, 2026 = 169 days.",
-        "169 ÷ 7 = 24 weeks and 1 day (60.4% progress, Second Trimester).",
+        "Reverse-anchored 280-day baseline: March 15, 2027 − 280 days = June 8, 2026.",
+        "Elapsed days on November 24, 2026: June 8 to November 24 = 169 days.",
+        "Convert to weeks and progress: 169 ÷ 7 = 24 weeks 1 day (169 / 280 = 60.4%, Second Trimester).",
       ],
-      outcome: "Estimated gestational age is 24 weeks and 1 day.",
+      outcome: "Estimated gestational age is 24 weeks and 1 day (60.4% progress, Second Trimester).",
     },
     howToUse: [
-      "Switch between 'Last Menstrual Period' and 'Estimated Due Date' calculation methods.",
-      "Select the relevant date and check against today's date (or a custom check date).",
-      "Review estimated weeks/days, progress bar, trimester, and remaining days.",
+      "Choose 'From Last Menstrual Period' or 'From Estimated Due Date'.",
+      "Enter your LMP or confirmed EDD and adjust the 'As of date' if checking a future milestone.",
+      "To translate a week count like 24w 1d into a calendar month number, open Pregnancy Weeks to Months.",
     ],
     assumptionsAndLimitations: [
-      "All dates and progress percentages are mathematical estimates anchored to a 280-day term.",
-      "Clinical ultrasound measurements, IVF transfer dates, and individual medical factors may alter official gestational dating.",
+      "All calculations assume a standard 280-day (40-week) gestational reference; IVF/FET transfers, twin gestations, and medically indicated early deliveries follow clinician-specific schedules.",
+      "LMP mode uses the standard 28-day assumption; if you have a longer or shorter cycle and no confirmed EDD yet, use the Pregnancy Due Date Calculator instead.",
     ],
     medicalDisclaimer:
       "Results are strictly informational estimates and do not constitute medical diagnosis or prenatal advice. Always follow guidance from your obstetrician, gynecologist, or midwife.",
     faqs: [
       {
-        question: "Which method is better: LMP or Estimated Due Date?",
+        question: "Should I enter my LMP or my ultrasound Estimated Due Date?",
         answer:
-          "If your doctor or midwife has already adjusted your due date after a first-trimester ultrasound, entering that Estimated Due Date usually yields a more consistent week count.",
+          "If your doctor or midwife has already confirmed or adjusted your due date via ultrasound, choose 'From Estimated Due Date' so your weekly count matches your medical chart.",
       },
       {
         question: "What does 100% progress mean?",
         answer:
-          "100% represents reaching 40 weeks (280 days). Healthy deliveries commonly occur anywhere between 37 weeks and 41+ weeks.",
+          "100% corresponds to 40 weeks and 0 days (280 days). Healthy full-term births commonly take place anywhere from 37 weeks through 41+ weeks.",
+      },
+      {
+        question: "Can I check how many weeks pregnant I will be on a future travel date?",
+        answer:
+          "Yes. Simply adjust the 'Check date' field to any upcoming calendar date to preview your gestational week and trimester on that day.",
       },
     ],
     references: [
@@ -657,38 +705,39 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
 
   "ovulation-calculator": {
     intro:
-      "Estimate your next menstrual period, likely ovulation date, and approximate fertile window based on the first day of your last menstrual period and your average menstrual cycle length.",
+      "Estimate your upcoming menstrual period, projected ovulation day, and approximate 6-day fertile window from the first day of your last period and average cycle length. Designed for cycle awareness and conception timing; if you already have a positive test, switch to our Pregnancy Due Date Calculator.",
     resultExplanation:
-      "Because ovulation typically occurs roughly 14 days before the start of the next menstrual period, subtracting 14 days from the projected next period estimates ovulation, and the preceding 5 days plus ovulation day form the estimated fertile window.",
+      "Because the post-ovulation luteal phase is typically more consistent (~14 days) than the pre-ovulation follicular phase, subtracting 14 days from the expected start of your next period estimates likely ovulation, while the 5 days leading up to and including ovulation day form your estimated fertile window.",
     formulaTitle: "Calendar Luteal-Phase Estimation",
     formulas: [
-      "Estimated Next Period = LMP + Average Cycle Length (days)",
-      "Estimated Ovulation Date = Next Period − 14 days",
+      "Next Period Start = LMP + Average Cycle Length (21–45 days)",
+      "Estimated Ovulation Date = Next Period Start − 14 days (default luteal length)",
       "Estimated Fertile Window = [Ovulation − 5 days] through [Ovulation Date]",
     ],
     stepByStep: [
-      "Add your average cycle length (for example, 28 or 30 days) to the first day of your last menstrual period to project the next period.",
-      "Subtract 14 days (average luteal phase length) to estimate the likely ovulation date.",
-      "Count 5 days prior to ovulation through ovulation day to display the approximate 6-day fertile window.",
+      "Start with the first day of full menstrual bleeding (LMP).",
+      "Add your average cycle length (for example 28, 30, or 32 days) to project when your next period would begin.",
+      "Subtract 14 days (standard luteal phase assumption) to estimate ovulation, then highlight the 5 days prior through ovulation day because sperm can survive up to ~5 days inside fertile cervical mucus.",
     ],
     workedExample: {
-      title: "30-Day Cycle Ovulation Estimate",
-      scenario: "Last period began November 1, 2026 with a regular 30-day cycle.",
+      title: "30-Day Menstrual Cycle Projection",
+      scenario: "Last menstrual period started November 1, 2026 with a consistent 30-day cycle.",
       calculationSteps: [
-        "Estimated next period = Nov 1 + 30 days = December 1, 2026.",
-        "Estimated ovulation = Dec 1 − 14 days = November 17, 2026.",
-        "Estimated fertile window = November 12 to November 17, 2026.",
+        "Projected next period = Nov 1 + 30 days = December 1, 2026.",
+        "Estimated ovulation day = Dec 1 − 14 days = November 17, 2026 (cycle day 17).",
+        "Estimated fertile window = Nov 12 through Nov 17, 2026.",
       ],
-      outcome: "Estimated ovulation falls around November 17, with a fertile window of November 12–17.",
+      outcome: "Estimated ovulation falls around November 17, with peak fertile days from November 12–17.",
     },
     howToUse: [
       "Select the first day of your Last Menstrual Period.",
-      "Enter your average cycle length between 21 and 45 days.",
-      "View estimated ovulation date, fertile window, and projected next period.",
+      "Set your average cycle length (21 to 45 days) based on recent cycle tracking.",
+      "Combine calendar projections with physical signs (LH urine strips or basal body temperature) when timing conception.",
     ],
     assumptionsAndLimitations: [
-      "NOT RELIABLE CONTRACEPTION: Calendar-based ovulation estimates are NOT a reliable method of birth control or pregnancy prevention. Ovulation timing shifts frequently due to stress, illness, travel, PCOS, postpartum changes, or natural cycle variation.",
-      "Assumes a typical 14-day luteal phase, though normal luteal phases vary from 11 to 17 days.",
+      "NOT BIRTH CONTROL: Calendar ovulation calculators MUST NEVER be used as contraception or to avoid pregnancy—ovulation can occur days earlier or later without warning.",
+      "Assumes a 14-day luteal phase, whereas normal luteal phases vary between 11 and 17 days across individuals.",
+      "Stress, illness, travel, PCOS, breastfeeding, perimenopause, and stopping hormonal birth control all shift cycle regularity and reduce calendar accuracy.",
     ],
     medicalDisclaimer:
       "This tool provides general calendar estimates only. It cannot guarantee ovulation, fertility, or safe days and MUST NOT be used as contraception. Consult a qualified physician or OB/GYN for fertility or family-planning guidance.",
@@ -696,12 +745,17 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         question: "Can I use an ovulation calculator as birth control?",
         answer:
-          "No. Calendar-based estimates cannot predict unexpected early or late ovulation and should never be relied upon to prevent pregnancy.",
+          "No. Calendar-based estimates cannot anticipate unexpected early or delayed ovulation and must never be relied upon to prevent pregnancy.",
       },
       {
-        question: "What if my menstrual cycles vary from month to month?",
+        question: "Why is the fertile window 6 days long if an egg only lives ~24 hours?",
         answer:
-          "Calendar formulas lose accuracy when cycles are irregular. Methods such as LH ovulation predictor kits, cervical mucus tracking, or basal body temperature charting—or consulting a clinician—offer better insight.",
+          "While an ovulated egg survives roughly 12–24 hours, sperm can remain viable inside the reproductive tract for up to 5 days—making the 5 days before ovulation plus ovulation day itself the typical fertile window.",
+      },
+      {
+        question: "What if my cycle length changes from month to month?",
+        answer:
+          "When cycles vary by more than a few days, urinary LH ovulation tests, cervical mucus observation, basal body temperature tracking, or speaking with an OB/GYN provide much better precision than calendar math alone.",
       },
     ],
     references: [

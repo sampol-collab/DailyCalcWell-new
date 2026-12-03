@@ -12,7 +12,7 @@ html {
 body {
   background-color: #ffffff;
   color: #0f172a;
-  font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-dm-sans), var(--font-devanagari), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -20,7 +20,15 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+}
+
+html[lang="hi"] body,
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3,
+html[lang="hi"] h4 {
+  font-family: var(--font-devanagari), var(--font-dm-sans), system-ui, sans-serif;
 }
 
 code,

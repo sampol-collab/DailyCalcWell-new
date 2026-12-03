@@ -9,6 +9,7 @@ export const metadata = buildPageMetadata({
   description: ui.pages.terms.seoDescription,
   path: "/terms/",
   locale: "en",
+  noIndex: true,
 });
 
 export default function TermsPage() {

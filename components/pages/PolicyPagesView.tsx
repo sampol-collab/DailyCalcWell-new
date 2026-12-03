@@ -3,6 +3,7 @@ import { CookiePreferencesTrigger } from "@/components/privacy/CookiePreferences
 import { CalculatorSearch } from "@/components/search/CalculatorSearch";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ContactForm } from "@/components/ui/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { LAST_EDITORIAL_REVIEW } from "@/lib/constants/calculators";
 import {
   getLocalizedCalculatorsByCategory,
@@ -10,6 +11,7 @@ import {
 } from "@/lib/i18n/calculators-meta";
 import { DEFAULT_LOCALE, Locale, localizePath } from "@/lib/i18n/config";
 import { getUiDictionary } from "@/lib/i18n/ui";
+import { buildOrganizationSchema } from "@/lib/seo/structured-data";
 
 interface LocaleProp {
   locale?: Locale;
@@ -30,6 +32,7 @@ export function AboutPageView({ locale = DEFAULT_LOCALE }: LocaleProp) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <JsonLd data={buildOrganizationSchema()} />
       <Breadcrumbs
         items={[
           { name: ui.nav.home, path: localizePath("/", locale) },
@@ -280,7 +283,9 @@ export function EditorialPageView({ locale = DEFAULT_LOCALE }: LocaleProp) {
         {p.title}
       </h1>
       <p className="mt-2 text-sm text-slate-500">
-        {p.bylinePrefix} {LAST_EDITORIAL_REVIEW}
+        {locale === "en"
+          ? "DailyCalcWell Editorial Team · Last reviewed: 2026-12-03"
+          : `${p.bylinePrefix} ${LAST_EDITORIAL_REVIEW}`}
       </p>
 
       <div className="mt-6 space-y-6 text-base leading-relaxed text-slate-700">

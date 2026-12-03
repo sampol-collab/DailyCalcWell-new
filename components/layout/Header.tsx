@@ -41,7 +41,7 @@ export function Header() {
 
         {/* Zone 2: Centered single-line navigation links */}
         <nav
-          aria-label="Primary navigation"
+          aria-label={ui.nav.primaryNavAriaLabel}
           className="hidden lg:flex items-center justify-center justify-self-center gap-5 text-sm font-medium text-slate-700"
         >
           {navLinks.map((item) => (
@@ -96,7 +96,7 @@ export function Header() {
       {mobileOpen && (
         <nav
           id="mobile-nav-drawer"
-          aria-label="Mobile navigation"
+          aria-label={ui.nav.mobileNavAriaLabel}
           className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden"
         >
           <ul className="space-y-1">

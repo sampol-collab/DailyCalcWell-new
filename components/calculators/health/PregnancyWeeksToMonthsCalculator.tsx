@@ -2,14 +2,26 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   convertPregnancyWeeksToMonths,
   PregnancyWeeksMonthsResult,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function PregnancyWeeksToMonthsCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.pregnancyWeeksToMonths;
+
   const [weeks, setWeeks] = useState("24");
   const [days, setDays] = useState("3");
   const [error, setError] = useState<string | null>(null);
@@ -19,20 +31,24 @@ export function PregnancyWeeksToMonthsCalculator() {
 
   const runCalculation = (wStr = weeks, dStr = days) => {
     trackEvent("calculator_used", { calculator: "pregnancy-weeks-to-months" });
-    const pW = parseNumberInput(wStr, "Pregnancy weeks", {
+    const pW = parseNumberInput(wStr, c.weeksValidation, {
       min: 0,
       max: 42,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
     if (!pW.ok) {
       setError(pW.error);
       setResult(null);
       return;
     }
-    const pD = parseNumberInput(dStr === "" ? "0" : dStr, "Additional days", {
+    const pD = parseNumberInput(dStr === "" ? "0" : dStr, c.daysValidation, {
       min: 0,
       max: 6,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
     if (!pD.ok) {
       setError(pD.error);
@@ -47,7 +63,7 @@ export function PregnancyWeeksToMonthsCalculator() {
         calculator: "pregnancy-weeks-to-months",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -58,15 +74,27 @@ export function PregnancyWeeksToMonthsCalculator() {
     runCalculation("24", "3");
   };
 
+  const monthNum = result
+    ? formatLocalizedNumber(result.approximateMonth, intlLocale, 0)
+    : "";
+  const trimesterLabel = result
+    ? s.trimesters[String(result.trimester) as "1" | "2" | "3"]
+    : "";
+
   return (
     <CalculatorShell
-      title="Pregnancy Weeks to Months Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `${weeks} weeks ${days || 0} days is approximately Month ${result.approximateMonth} (${result.trimesterLabel}).`
+          ? formatTemplate(c.shareTemplate, {
+              weeks,
+              days: days || "0",
+              month: monthNum,
+              trimester: trimesterLabel,
+            })
           : undefined
       }
       resultSlot={
@@ -75,33 +103,35 @@ export function PregnancyWeeksToMonthsCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Approximate Month
+                  {c.approxMonthHeading}
                 </p>
                 <p className="text-3xl font-bold text-slate-900">
-                  Month {result.approximateMonth}
+                  {formatTemplate(c.monthFormatted, { month: monthNum })}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Trimester
+                  {c.trimesterHeading}
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  {result.trimesterLabel}
+                  {trimesterLabel}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Progress (40-Week Term)
+                  {c.progressHeading}
                 </p>
                 <p className="text-2xl font-bold text-slate-900">
-                  {result.progressPercent}%
+                  {formatLocalizedNumber(result.progressPercent, intlLocale, 1)}%
                 </p>
-                <p className="text-xs text-slate-600">{result.totalDays} days total</p>
+                <p className="text-xs text-slate-600">
+                  {formatTemplate(c.daysTotalFormatted, {
+                    days: formatLocalizedNumber(result.totalDays, intlLocale, 0),
+                  })}
+                </p>
               </div>
             </div>
-            <p className="text-xs text-slate-600">
-              Months are approximate (~4.33 weeks/month). Clinical prenatal care always tracks gestational age in weeks and days.
-            </p>
+            <p className="text-xs text-slate-600">{c.disclaimer}</p>
           </div>
         )
       }
@@ -109,14 +139,12 @@ export function PregnancyWeeksToMonthsCalculator() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="pwm-weeks" className="block text-sm font-semibold text-slate-800">
-            Completed Pregnancy Weeks (0–42)
+            {c.weeksLabel}
           </label>
           <input
             id="pwm-weeks"
-            type="number"
-            min="0"
-            max="42"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={weeks}
             onChange={(e) => {
               setWeeks(e.target.value);
@@ -127,14 +155,12 @@ export function PregnancyWeeksToMonthsCalculator() {
         </div>
         <div>
           <label htmlFor="pwm-days" className="block text-sm font-semibold text-slate-800">
-            Additional Days (0–6)
+            {c.daysLabel}
           </label>
           <input
             id="pwm-days"
-            type="number"
-            min="0"
-            max="6"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={days}
             onChange={(e) => {
               setDays(e.target.value);

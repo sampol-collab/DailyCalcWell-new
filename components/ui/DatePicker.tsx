@@ -4,9 +4,12 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleContext";
 import { LAST_EDITORIAL_REVIEW } from "@/lib/constants/calculators";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import {
   daysInMonth,
   formatISODateUTC,
+  formatReadableDateUTC,
+  formatWeekdayUTC,
   parseISODateUTC,
 } from "@/lib/validation/inputs";
 
@@ -47,7 +50,8 @@ export function DatePicker({
   presets,
   ariaLabel,
 }: DatePickerProps) {
-  const { ui } = useLocale();
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
   const monthNames = ui.datePicker.months;
   const weekdays = ui.datePicker.weekdays;
 
@@ -137,7 +141,7 @@ export function DatePicker({
         iso: formatISODateUTC(dt),
         day: d,
         inCurrentMonth: false,
-        readableLabel: `${monthNames[prevMonth0]} ${d}, ${prevMonthYear}`,
+        readableLabel: formatReadableDateUTC(dt, intlLocale),
       });
     }
 
@@ -147,7 +151,7 @@ export function DatePicker({
         iso: formatISODateUTC(dt),
         day: d,
         inCurrentMonth: true,
-        readableLabel: `${monthNames[viewMonth0]} ${d}, ${viewYear}`,
+        readableLabel: formatReadableDateUTC(dt, intlLocale),
       });
     }
 
@@ -160,12 +164,12 @@ export function DatePicker({
         iso: formatISODateUTC(dt),
         day: d,
         inCurrentMonth: false,
-        readableLabel: `${monthNames[nextMonth0]} ${d}, ${nextMonthYear}`,
+        readableLabel: formatReadableDateUTC(dt, intlLocale),
       });
     }
 
     return cells;
-  }, [viewYear, viewMonth0, monthNames]);
+  }, [viewYear, viewMonth0, intlLocale]);
 
   const goPrevMonth = () => {
     if (viewMonth0 === 0) {
@@ -203,11 +207,11 @@ export function DatePicker({
   };
 
   const displayLabel = selectedDate
-    ? `${monthNames[selectedDate.getUTCMonth()]} ${selectedDate.getUTCDate()}, ${selectedDate.getUTCFullYear()}`
+    ? formatReadableDateUTC(selectedDate, intlLocale)
     : ui.datePicker.selectDate;
 
   const weekdayLabel = selectedDate
-    ? weekdays[selectedDate.getUTCDay()]
+    ? formatWeekdayUTC(selectedDate, intlLocale)
     : null;
 
   return (
@@ -254,13 +258,13 @@ export function DatePicker({
         >
           <div className="mb-3 flex items-center gap-2">
             <label htmlFor={`${id}-iso-input`} className="sr-only">
-              YYYY-MM-DD
+              {ui.datePicker.isoFormatLabel}
             </label>
             <input
               id={`${id}-iso-input`}
               type="text"
               inputMode="numeric"
-              placeholder="YYYY-MM-DD"
+              placeholder={ui.datePicker.isoFormatLabel}
               value={textDraft}
               onChange={(e) => {
                 const next = e.target.value;
@@ -298,7 +302,7 @@ export function DatePicker({
 
             <div className="flex flex-1 items-center gap-1.5 min-w-0">
               <label htmlFor={`${id}-month-select`} className="sr-only">
-                Month
+                {ui.datePicker.monthLabel}
               </label>
               <select
                 id={`${id}-month-select`}
@@ -314,7 +318,7 @@ export function DatePicker({
               </select>
 
               <label htmlFor={`${id}-year-select`} className="sr-only">
-                Year
+                {ui.datePicker.yearLabel}
               </label>
               <select
                 id={`${id}-year-select`}

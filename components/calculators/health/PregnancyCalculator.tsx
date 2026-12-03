@@ -2,15 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculatePregnancyDueDate,
   calculatePregnancyFromDueDate,
   PregnancyEstimateResult,
 } from "@/lib/calculations/health";
 import { LAST_EDITORIAL_REVIEW } from "@/lib/constants/calculators";
-import { formatISODateUTC, parseISODateUTC } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatISODateUTC,
+  formatLocalizedNumber,
+  formatTemplate,
+  parseISODateUTC,
+} from "@/lib/validation/inputs";
 
 const STATIC_BASE_DATE = parseISODateUTC(LAST_EDITORIAL_REVIEW).ok
   ? (parseISODateUTC(LAST_EDITORIAL_REVIEW) as { ok: true; value: Date }).value
@@ -41,14 +49,21 @@ const STATIC_LMP_ISO = lmpFromBase(STATIC_BASE_DATE);
 const STATIC_DUE_ISO = dueFromBase(STATIC_BASE_DATE);
 
 export function PregnancyCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.pregnancy;
+
   const [method, setMethod] = useState<"lmp" | "dueDate">("lmp");
   const [lmpDate, setLmpDate] = useState(STATIC_LMP_ISO);
   const [dueDate, setDueDate] = useState(STATIC_DUE_ISO);
   const [baseYear, setBaseYear] = useState(STATIC_BASE_DATE.getUTCFullYear());
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PregnancyEstimateResult | null>(() => {
-    const p = parseISODateUTC(STATIC_LMP_ISO, "Last menstrual period");
-    return p.ok ? calculatePregnancyDueDate(p.value, STATIC_BASE_DATE, 28) : null;
+    const p = parseISODateUTC(STATIC_LMP_ISO, c.lmpValidation, ui.validation);
+    return p.ok
+      ? calculatePregnancyDueDate(p.value, STATIC_BASE_DATE, 28, intlLocale)
+      : null;
   });
 
   useEffect(() => {
@@ -58,11 +73,11 @@ export function PregnancyCalculator() {
     setLmpDate(nextLmp);
     setDueDate(nextDue);
     setBaseYear(today.getUTCFullYear());
-    const p = parseISODateUTC(nextLmp, "Last menstrual period");
+    const p = parseISODateUTC(nextLmp, c.lmpValidation, ui.validation);
     if (p.ok) {
-      setResult(calculatePregnancyDueDate(p.value, today, 28));
+      setResult(calculatePregnancyDueDate(p.value, today, 28, intlLocale));
     }
-  }, []);
+  }, [c.lmpValidation, intlLocale, ui.validation]);
 
   const runCalculation = (
     nextMethod = method,
@@ -72,26 +87,26 @@ export function PregnancyCalculator() {
     trackEvent("calculator_used", { calculator: "pregnancy-calculator" });
     try {
       if (nextMethod === "lmp") {
-        const p = parseISODateUTC(nextLmp, "Last menstrual period date");
+        const p = parseISODateUTC(nextLmp, c.lmpValidation, ui.validation);
         if (!p.ok) {
           setError(p.error);
           setResult(null);
           return;
         }
-        setResult(calculatePregnancyDueDate(p.value, todayUTC(), 28));
+        setResult(calculatePregnancyDueDate(p.value, todayUTC(), 28, intlLocale));
       } else {
-        const p = parseISODateUTC(nextDue, "Estimated due date");
+        const p = parseISODateUTC(nextDue, c.dueDateValidation, ui.validation);
         if (!p.ok) {
           setError(p.error);
           setResult(null);
           return;
         }
-        setResult(calculatePregnancyFromDueDate(p.value, todayUTC()));
+        setResult(calculatePregnancyFromDueDate(p.value, todayUTC(), intlLocale));
       }
       setError(null);
       trackEvent("calculation_completed", { calculator: "pregnancy-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid date input.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidDateInput));
       setResult(null);
     }
   };
@@ -104,15 +119,33 @@ export function PregnancyCalculator() {
     runCalculation(method, defLmp, defDue);
   };
 
+  const trimesterLabel = result
+    ? s.trimesters[String(result.trimester) as "1" | "2" | "3"]
+    : "";
+  const weeksFormatted = result
+    ? formatLocalizedNumber(result.gestationalWeeks, intlLocale, 0)
+    : "";
+  const daysFormatted = result
+    ? formatLocalizedNumber(result.gestationalDays, intlLocale, 0)
+    : "";
+  const progressFormatted = result
+    ? formatLocalizedNumber(result.progressPercent, intlLocale, 1)
+    : "";
+
   return (
     <CalculatorShell
-      title="Pregnancy Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Estimated Gestational Age: ${result.gestationalWeeks}w ${result.gestationalDays}d (${result.progressPercent}% progress, Estimated Due Date: ${result.dueDateReadable}).`
+          ? formatTemplate(c.shareTemplate, {
+              weeks: weeksFormatted,
+              days: daysFormatted,
+              progress: progressFormatted,
+              dueDate: result.dueDateReadable,
+            })
           : undefined
       }
       resultSlot={
@@ -121,19 +154,22 @@ export function PregnancyCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Gestational Age
+                  {c.gestationalAgeHeading}
                 </p>
                 <p className="text-2xl sm:text-3xl font-bold text-slate-900">
-                  {result.gestationalWeeks}w {result.gestationalDays}d
+                  {formatTemplate(c.gestationalShort, {
+                    weeks: weeksFormatted,
+                    days: daysFormatted,
+                  })}
                 </p>
-                <p className="text-xs text-slate-600">{result.trimesterLabel}</p>
+                <p className="text-xs text-slate-600">{trimesterLabel}</p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Pregnancy Progress
+                  {c.progressHeading}
                 </p>
                 <p className="text-2xl font-bold text-slate-900">
-                  {result.progressPercent}%
+                  {progressFormatted}%
                 </p>
                 <div
                   className="mt-2 h-2 w-full rounded-full bg-slate-200 overflow-hidden"
@@ -147,26 +183,26 @@ export function PregnancyCalculator() {
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Due Date
+                  {c.dueDateHeading}
                 </p>
                 <p className="text-xl font-bold text-slate-900">
                   {result.dueDateReadable}
                 </p>
                 <p className="text-xs text-slate-600">
-                  ~{result.daysRemaining} days remaining
+                  {formatTemplate(c.daysRemainingFormatted, {
+                    days: formatLocalizedNumber(result.daysRemaining, intlLocale, 0),
+                  })}
                 </p>
               </div>
             </div>
-            <p className="text-xs text-slate-600">
-              All values above are estimates based on a 280-day gestational model. Clinical ultrasound dating from your doctor or midwife is more precise.
-            </p>
+            <p className="text-xs text-slate-600">{c.disclaimer}</p>
           </div>
         )
       }
     >
       <div>
         <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Calculation Method
+          {c.methodLabel}
         </span>
         <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
           <button
@@ -181,7 +217,7 @@ export function PregnancyCalculator() {
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Last Menstrual Period (LMP)
+            {c.lmpMethod}
           </button>
           <button
             type="button"
@@ -195,7 +231,7 @@ export function PregnancyCalculator() {
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Estimated Due Date
+            {c.dueDateMethod}
           </button>
         </div>
       </div>
@@ -203,11 +239,11 @@ export function PregnancyCalculator() {
       {method === "lmp" ? (
         <div className="max-w-xs">
           <label htmlFor="preg-lmp" className="block text-sm font-semibold text-slate-800">
-            First Day of Last Menstrual Period
+            {c.lmpFieldLabel}
           </label>
           <DatePicker
             id="preg-lmp"
-            ariaLabel="First Day of Last Menstrual Period"
+            ariaLabel={c.lmpFieldLabel}
             value={lmpDate}
             minYear={baseYear - 2}
             maxYear={baseYear + 1}
@@ -220,11 +256,11 @@ export function PregnancyCalculator() {
       ) : (
         <div className="max-w-xs">
           <label htmlFor="preg-due" className="block text-sm font-semibold text-slate-800">
-            Estimated Due Date
+            {c.dueDateFieldLabel}
           </label>
           <DatePicker
             id="preg-due"
-            ariaLabel="Estimated Due Date"
+            ariaLabel={c.dueDateFieldLabel}
             value={dueDate}
             minYear={baseYear - 1}
             maxYear={baseYear + 2}

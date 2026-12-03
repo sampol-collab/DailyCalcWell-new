@@ -10,7 +10,10 @@ import {
 } from "@/lib/i18n/calculators-meta";
 import { DEFAULT_LOCALE, Locale, localizePath } from "@/lib/i18n/config";
 import { getUiDictionary } from "@/lib/i18n/ui";
-import { buildFaqSchema } from "@/lib/seo/structured-data";
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+} from "@/lib/seo/structured-data";
 
 interface HomePageViewProps {
   locale?: Locale;
@@ -28,6 +31,7 @@ export function HomePageView({ locale = DEFAULT_LOCALE }: HomePageViewProps) {
 
   return (
     <div className="bg-white">
+      <JsonLd data={buildOrganizationSchema()} />
       <JsonLd data={buildFaqSchema(ui.home.faqs)} />
 
       {/* Hero Section */}

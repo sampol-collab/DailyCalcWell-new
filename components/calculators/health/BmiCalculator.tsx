@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   BmiResult,
   calculateBmi,
@@ -10,9 +12,19 @@ import {
   poundsToKg,
   UnitSystem,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function BmiCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.bmi;
+
   const [unit, setUnit] = useState<UnitSystem>("metric");
   const [heightCm, setHeightCm] = useState("172");
   const [weightKg, setWeightKg] = useState("70");
@@ -37,13 +49,23 @@ export function BmiCalculator() {
     let wKg = 0;
 
     if (nextUnit === "metric") {
-      const h = parseNumberInput(cmStr, "Height (cm)", { min: 50, max: 275 });
+      const h = parseNumberInput(cmStr, s.heightCm, {
+        min: 50,
+        max: 275,
+        locale,
+        messages: ui.validation,
+      });
       if (!h.ok) {
         setError(h.error);
         setResult(null);
         return;
       }
-      const w = parseNumberInput(kgStr, "Weight (kg)", { min: 15, max: 400 });
+      const w = parseNumberInput(kgStr, s.weightKg, {
+        min: 15,
+        max: 400,
+        locale,
+        messages: ui.validation,
+      });
       if (!w.ok) {
         setError(w.error);
         setResult(null);
@@ -52,26 +74,39 @@ export function BmiCalculator() {
       hCm = h.value;
       wKg = w.value;
     } else {
-      const ft = parseNumberInput(ftStr, "Height (feet)", {
+      const ft = parseNumberInput(ftStr, c.heightFeetValidation, {
         min: 1,
         max: 8,
         integer: true,
+        locale,
+        messages: ui.validation,
       });
       if (!ft.ok) {
         setError(ft.error);
         setResult(null);
         return;
       }
-      const inc = parseNumberInput(inStr === "" ? "0" : inStr, "Height (inches)", {
-        min: 0,
-        max: 11.99,
-      });
+      const inc = parseNumberInput(
+        inStr === "" ? "0" : inStr,
+        c.heightInchesValidation,
+        {
+          min: 0,
+          max: 11.99,
+          locale,
+          messages: ui.validation,
+        }
+      );
       if (!inc.ok) {
         setError(inc.error);
         setResult(null);
         return;
       }
-      const lb = parseNumberInput(lbStr, "Weight (lb)", { min: 30, max: 900 });
+      const lb = parseNumberInput(lbStr, s.weightLb, {
+        min: 30,
+        max: 900,
+        locale,
+        messages: ui.validation,
+      });
       if (!lb.ok) {
         setError(lb.error);
         setResult(null);
@@ -87,7 +122,7 @@ export function BmiCalculator() {
       setResult(res);
       trackEvent("calculation_completed", { calculator: "bmi-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -101,15 +136,23 @@ export function BmiCalculator() {
     runCalculation(unit, "172", "70", "5", "8", "154");
   };
 
+  const bmiFormatted = result
+    ? formatLocalizedNumber(result.bmi, intlLocale, 1)
+    : "";
+  const categoryLabel = result ? c.categories[result.category] : "";
+
   return (
     <CalculatorShell
-      title="BMI Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Estimated Adult BMI: ${result.bmi} (${result.category}). Screening indicator only, not a medical diagnosis.`
+          ? formatTemplate(c.shareTemplate, {
+              bmi: bmiFormatted,
+              category: categoryLabel,
+            })
           : undefined
       }
       resultSlot={
@@ -118,18 +161,18 @@ export function BmiCalculator() {
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Adult Body Mass Index
+                  {c.adultBmiHeading}
                 </p>
                 <p className="text-3xl font-bold text-slate-900">
-                  {result.bmi} kg/m²
+                  {bmiFormatted} kg/m²
                 </p>
               </div>
               <div className="text-left sm:text-right">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Standard Adult Category
+                  {c.categoryHeading}
                 </p>
                 <p className="text-xl font-bold text-slate-900">
-                  {result.category}
+                  {categoryLabel}
                 </p>
               </div>
             </div>
@@ -137,14 +180,14 @@ export function BmiCalculator() {
             <div className="border-t border-sky-200 pt-3 text-sm text-slate-700 space-y-1.5">
               <p>
                 <span className="font-semibold text-slate-900">
-                  Reference Healthy BMI Weight Range (18.5–24.9):
+                  {c.healthyRangeLabel}
                 </span>{" "}
-                {result.healthyWeightRangeKg.min}–{result.healthyWeightRangeKg.max} kg (
-                {result.healthyWeightRangeLb.min}–{result.healthyWeightRangeLb.max} lb)
+                {formatLocalizedNumber(result.healthyWeightRangeKg.min, intlLocale, 1)}–
+                {formatLocalizedNumber(result.healthyWeightRangeKg.max, intlLocale, 1)} kg (
+                {formatLocalizedNumber(result.healthyWeightRangeLb.min, intlLocale, 1)}–
+                {formatLocalizedNumber(result.healthyWeightRangeLb.max, intlLocale, 1)} lb)
               </p>
-              <p className="text-xs text-slate-600">
-                BMI is a general screening measure for adults aged 20+, not a medical diagnosis. Children and teens require pediatric age- and sex-specific BMI percentiles.
-              </p>
+              <p className="text-xs text-slate-600">{c.disclaimer}</p>
             </div>
           </div>
         )
@@ -152,7 +195,7 @@ export function BmiCalculator() {
     >
       <div>
         <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Measurement System
+          {s.measurementSystem}
         </span>
         <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
           <button
@@ -167,7 +210,7 @@ export function BmiCalculator() {
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Metric (cm / kg)
+            {s.metricCmKg}
           </button>
           <button
             type="button"
@@ -181,7 +224,7 @@ export function BmiCalculator() {
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Imperial (ft, in / lb)
+            {s.imperialFtInLb}
           </button>
         </div>
       </div>
@@ -193,14 +236,12 @@ export function BmiCalculator() {
               htmlFor="bmi-cm"
               className="block text-sm font-semibold text-slate-800"
             >
-              Height (cm)
+              {s.heightCm}
             </label>
             <input
               id="bmi-cm"
-              type="number"
-              min="50"
-              max="275"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={heightCm}
               onChange={(e) => {
                 setHeightCm(e.target.value);
@@ -214,14 +255,12 @@ export function BmiCalculator() {
               htmlFor="bmi-kg"
               className="block text-sm font-semibold text-slate-800"
             >
-              Weight (kg)
+              {s.weightKg}
             </label>
             <input
               id="bmi-kg"
-              type="number"
-              min="15"
-              max="400"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={weightKg}
               onChange={(e) => {
                 setWeightKg(e.target.value);
@@ -238,14 +277,12 @@ export function BmiCalculator() {
               htmlFor="bmi-ft"
               className="block text-sm font-semibold text-slate-800"
             >
-              Height (feet)
+              {s.heightFeet}
             </label>
             <input
               id="bmi-ft"
-              type="number"
-              min="1"
-              max="8"
-              step="1"
+              type="text"
+              inputMode="numeric"
               value={heightFt}
               onChange={(e) => {
                 setHeightFt(e.target.value);
@@ -259,14 +296,12 @@ export function BmiCalculator() {
               htmlFor="bmi-in"
               className="block text-sm font-semibold text-slate-800"
             >
-              Height (inches)
+              {s.heightInches}
             </label>
             <input
               id="bmi-in"
-              type="number"
-              min="0"
-              max="11.9"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={heightIn}
               onChange={(e) => {
                 setHeightIn(e.target.value);
@@ -280,14 +315,12 @@ export function BmiCalculator() {
               htmlFor="bmi-lb"
               className="block text-sm font-semibold text-slate-800"
             >
-              Weight (pounds)
+              {c.weightLbLabel}
             </label>
             <input
               id="bmi-lb"
-              type="number"
-              min="30"
-              max="900"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={weightLb}
               onChange={(e) => {
                 setWeightLb(e.target.value);

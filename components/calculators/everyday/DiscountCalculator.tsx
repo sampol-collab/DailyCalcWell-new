@@ -5,6 +5,7 @@ import { CalculatorShell } from "@/components/calculators/CalculatorShell";
 import { useLocale } from "@/components/i18n/LocaleContext";
 import { CurrencySelect } from "@/components/ui/CurrencySelect";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateDiscount,
   CurrencyCode,
@@ -17,10 +18,10 @@ import {
 } from "@/lib/constants/currencies";
 import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import { getPriceUi } from "@/lib/i18n/price-ui";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { formatLocalizedNumber, parseNumberInput } from "@/lib/validation/inputs";
 
 export function DiscountCalculator() {
-  const { locale } = useLocale();
+  const { locale, ui } = useLocale();
   const intlLocale = LOCALE_CONFIG[locale].intlLocale;
   const priceUi = getPriceUi(locale).discount;
 
@@ -42,6 +43,8 @@ export function DiscountCalculator() {
     trackEvent("calculator_used", { calculator: "discount-calculator" });
     const p = parseNumberInput(nextPrice, priceUi.originalPrice, {
       allowNegative: false,
+      locale,
+      messages: ui.validation,
     });
     if (!p.ok) {
       setError(p.error);
@@ -51,6 +54,8 @@ export function DiscountCalculator() {
     const d = parseNumberInput(nextPct, priceUi.discountPercent, {
       min: 0,
       max: 100,
+      locale,
+      messages: ui.validation,
     });
     if (!d.ok) {
       setError(d.error);
@@ -63,7 +68,13 @@ export function DiscountCalculator() {
       setResult(res);
       trackEvent("calculation_completed", { calculator: "discount-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(
+        formatCalculationError(
+          err,
+          ui.calculators.errors,
+          ui.calculators.discount.invalidInputs
+        )
+      );
       setResult(null);
     }
   };
@@ -75,6 +86,10 @@ export function DiscountCalculator() {
     runCalculation(sample, "25");
   };
 
+  const formattedPct = result
+    ? formatLocalizedNumber(result.discountPercent, intlLocale, 2)
+    : "";
+
   const shareText = result
     ? `${priceUi.finalPrice}: ${formatCurrencyValue(
         result.finalPrice,
@@ -84,7 +99,7 @@ export function DiscountCalculator() {
         result.discountAmount,
         currency,
         intlLocale
-      )} / ${result.discountPercent}%)`
+      )} / ${formattedPct}%)`
     : undefined;
 
   return (
@@ -136,9 +151,8 @@ export function DiscountCalculator() {
           </label>
           <input
             id="disc-price"
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={originalPrice}
             onChange={(e) => {
               setOriginalPrice(e.target.value);
@@ -156,10 +170,8 @@ export function DiscountCalculator() {
           </label>
           <input
             id="disc-percent"
-            type="number"
-            min="0"
-            max="100"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={discountPercent}
             onChange={(e) => {
               setDiscountPercent(e.target.value);

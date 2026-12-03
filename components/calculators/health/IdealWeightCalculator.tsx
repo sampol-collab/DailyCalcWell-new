@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateIdealWeight,
   feetInchesToCm,
@@ -11,9 +13,19 @@ import {
   kgToPounds,
   UnitSystem,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function IdealWeightCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.idealWeight;
+
   const [unit, setUnit] = useState<UnitSystem>("metric");
   const [sex, setSex] = useState<FormulaSex>("male");
   const [heightCm, setHeightCm] = useState("178");
@@ -34,7 +46,12 @@ export function IdealWeightCalculator() {
     trackEvent("calculator_used", { calculator: "ideal-weight-calculator" });
     let h = 0;
     if (nUnit === "metric") {
-      const pH = parseNumberInput(nCm, "Height (cm)", { min: 120, max: 240 });
+      const pH = parseNumberInput(nCm, s.heightCm, {
+        min: 120,
+        max: 240,
+        locale,
+        messages: ui.validation,
+      });
       if (!pH.ok) {
         setError(pH.error);
         setResult(null);
@@ -42,17 +59,21 @@ export function IdealWeightCalculator() {
       }
       h = pH.value;
     } else {
-      const pFt = parseNumberInput(nFt, "Height (feet)", {
+      const pFt = parseNumberInput(nFt, s.heightFeet, {
         min: 4,
         max: 7,
         integer: true,
+        locale,
+        messages: ui.validation,
       });
-      const pIn = parseNumberInput(nIn === "" ? "0" : nIn, "Height (inches)", {
+      const pIn = parseNumberInput(nIn === "" ? "0" : nIn, s.heightInches, {
         min: 0,
         max: 11.99,
+        locale,
+        messages: ui.validation,
       });
       if (!pFt.ok || !pIn.ok) {
-        setError(!pFt.ok ? pFt.error : !pIn.ok ? pIn.error : "Invalid height.");
+        setError(!pFt.ok ? pFt.error : !pIn.ok ? pIn.error : c.invalidHeight);
         setResult(null);
         return;
       }
@@ -67,7 +88,7 @@ export function IdealWeightCalculator() {
         calculator: "ideal-weight-calculator",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -82,13 +103,18 @@ export function IdealWeightCalculator() {
 
   return (
     <CalculatorShell
-      title="Ideal Weight Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Reference Ideal Weight Estimates — Devine: ${result.devineKg} kg, Robinson: ${result.robinsonKg} kg, Healthy BMI Range: ${result.healthyBmiMinKg}–${result.healthyBmiMaxKg} kg.`
+          ? formatTemplate(c.shareTemplate, {
+              devine: formatLocalizedNumber(result.devineKg, intlLocale, 1),
+              robinson: formatLocalizedNumber(result.robinsonKg, intlLocale, 1),
+              min: formatLocalizedNumber(result.healthyBmiMinKg, intlLocale, 1),
+              max: formatLocalizedNumber(result.healthyBmiMaxKg, intlLocale, 1),
+            })
           : undefined
       }
       resultSlot={
@@ -96,10 +122,10 @@ export function IdealWeightCalculator() {
           <div className="space-y-4 tabular-nums">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { name: "Devine (1974)", kg: result.devineKg },
-                { name: "Robinson (1983)", kg: result.robinsonKg },
-                { name: "Miller (1983)", kg: result.millerKg },
-                { name: "Hamwi (1964)", kg: result.hamwiKg },
+                { name: c.formulas.devine, kg: result.devineKg },
+                { name: c.formulas.robinson, kg: result.robinsonKg },
+                { name: c.formulas.miller, kg: result.millerKg },
+                { name: c.formulas.hamwi, kg: result.hamwiKg },
               ].map((item) => (
                 <div
                   key={item.name}
@@ -107,10 +133,10 @@ export function IdealWeightCalculator() {
                 >
                   <p className="text-xs font-medium text-slate-600">{item.name}</p>
                   <p className="mt-1 text-lg font-bold text-slate-900">
-                    {item.kg} kg
+                    {formatLocalizedNumber(item.kg, intlLocale, 1)} kg
                   </p>
                   <p className="text-xs text-slate-600">
-                    {kgToPounds(item.kg)} lb
+                    {formatLocalizedNumber(kgToPounds(item.kg), intlLocale, 1)} lb
                   </p>
                 </div>
               ))}
@@ -119,15 +145,14 @@ export function IdealWeightCalculator() {
             <div className="border-t border-sky-200 pt-3 text-sm text-slate-700 space-y-1">
               <p>
                 <span className="font-semibold text-slate-900">
-                  Healthy Adult BMI Span (18.5–24.9):
+                  {c.healthyBmiSpan}
                 </span>{" "}
-                {result.healthyBmiMinKg}–{result.healthyBmiMaxKg} kg (
-                {kgToPounds(result.healthyBmiMinKg)}–
-                {kgToPounds(result.healthyBmiMaxKg)} lb)
+                {formatLocalizedNumber(result.healthyBmiMinKg, intlLocale, 1)}–
+                {formatLocalizedNumber(result.healthyBmiMaxKg, intlLocale, 1)} kg (
+                {formatLocalizedNumber(kgToPounds(result.healthyBmiMinKg), intlLocale, 1)}–
+                {formatLocalizedNumber(kgToPounds(result.healthyBmiMaxKg), intlLocale, 1)} lb)
               </p>
-              <p className="text-xs text-slate-600">
-                There is no single ideal weight for everyone; healthy weight varies with frame size, muscle mass, and age.
-              </p>
+              <p className="text-xs text-slate-600">{c.disclaimer}</p>
             </div>
           </div>
         )
@@ -136,7 +161,7 @@ export function IdealWeightCalculator() {
       <div className="flex flex-wrap gap-6">
         <div>
           <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Units
+            {s.unitsLabel}
           </span>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
             {(["metric", "imperial"] as const).map((u) => (
@@ -153,7 +178,7 @@ export function IdealWeightCalculator() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {u === "metric" ? "Metric (cm)" : "Imperial (ft / in)"}
+                {u === "metric" ? s.metricCm : s.imperialFtIn}
               </button>
             ))}
           </div>
@@ -161,24 +186,24 @@ export function IdealWeightCalculator() {
 
         <div>
           <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Formula Sex Constant
+            {s.formulaSexConstant}
           </span>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-            {(["male", "female"] as const).map((s) => (
+            {(["male", "female"] as const).map((sexOpt) => (
               <button
-                key={s}
+                key={sexOpt}
                 type="button"
                 onClick={() => {
-                  setSex(s);
-                  runCalculation(unit, s, heightCm, heightFt, heightIn);
+                  setSex(sexOpt);
+                  runCalculation(unit, sexOpt, heightCm, heightFt, heightIn);
                 }}
-                className={`rounded-md px-3.5 py-1.5 text-sm font-medium capitalize ${
-                  sex === s
+                className={`rounded-md px-3.5 py-1.5 text-sm font-medium ${
+                  sex === sexOpt
                     ? "bg-white text-slate-900 shadow-xs font-semibold"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {s}
+                {sexOpt === "male" ? s.male : s.female}
               </button>
             ))}
           </div>
@@ -188,14 +213,12 @@ export function IdealWeightCalculator() {
       {unit === "metric" ? (
         <div className="max-w-xs">
           <label htmlFor="iw-cm" className="block text-sm font-semibold text-slate-800">
-            Height (cm)
+            {s.heightCm}
           </label>
           <input
             id="iw-cm"
-            type="number"
-            min="120"
-            max="240"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={heightCm}
             onChange={(e) => {
               setHeightCm(e.target.value);
@@ -208,14 +231,12 @@ export function IdealWeightCalculator() {
         <div className="grid grid-cols-2 gap-4 max-w-sm">
           <div>
             <label htmlFor="iw-ft" className="block text-sm font-semibold text-slate-800">
-              Height (feet)
+              {s.heightFeet}
             </label>
             <input
               id="iw-ft"
-              type="number"
-              min="4"
-              max="7"
-              step="1"
+              type="text"
+              inputMode="numeric"
               value={heightFt}
               onChange={(e) => {
                 setHeightFt(e.target.value);
@@ -226,14 +247,12 @@ export function IdealWeightCalculator() {
           </div>
           <div>
             <label htmlFor="iw-in" className="block text-sm font-semibold text-slate-800">
-              Height (inches)
+              {s.heightInches}
             </label>
             <input
               id="iw-in"
-              type="number"
-              min="0"
-              max="11.9"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={heightIn}
               onChange={(e) => {
                 setHeightIn(e.target.value);

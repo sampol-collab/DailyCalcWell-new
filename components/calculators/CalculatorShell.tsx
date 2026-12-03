@@ -3,6 +3,7 @@
 import { ReactNode, useState } from "react";
 import { AlertCircle, Check, Copy, RotateCcw, Share2 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleContext";
+import { formatTemplate } from "@/lib/validation/inputs";
 
 interface CalculatorShellProps {
   title: string;
@@ -73,7 +74,9 @@ export function CalculatorShell({
 
   return (
     <section
-      aria-label={`${title} interactive tool`}
+      aria-label={formatTemplate(ui.calculatorShell.interactiveToolAriaLabel, {
+        title,
+      })}
       className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs"
     >
       <div className="space-y-5">{children}</div>

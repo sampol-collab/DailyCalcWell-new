@@ -3,21 +3,28 @@
 import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   convertUnits,
   UNIT_DEFINITIONS,
   UnitCategory,
 } from "@/lib/calculations/everyday";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import type { CalculatorsUiDictionary } from "@/lib/i18n/calculators-ui/types";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
-const CATEGORIES: { id: UnitCategory; label: string }[] = [
-  { id: "length", label: "Length" },
-  { id: "weight", label: "Weight & Mass" },
-  { id: "temperature", label: "Temperature" },
-  { id: "volume", label: "Volume" },
-  { id: "speed", label: "Speed" },
-  { id: "area", label: "Area" },
+const CATEGORY_IDS: UnitCategory[] = [
+  "length",
+  "weight",
+  "temperature",
+  "volume",
+  "speed",
+  "area",
 ];
 
 const DEFAULT_PAIRS: Record<UnitCategory, [string, string, string]> = {
@@ -29,7 +36,14 @@ const DEFAULT_PAIRS: Record<UnitCategory, [string, string, string]> = {
   area: ["1000", "sqft", "sqm"],
 };
 
+type UnitKey = keyof CalculatorsUiDictionary["shared"]["units"];
+
 export function UnitConverter() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.unitConverter;
+
   const [category, setCategory] = useState<UnitCategory>("weight");
   const [valueStr, setValueStr] = useState("70");
   const [fromUnit, setFromUnit] = useState("kg");
@@ -42,6 +56,8 @@ export function UnitConverter() {
   const units = UNIT_DEFINITIONS[category];
   const fromDef = units.find((u) => u.id === fromUnit);
   const toDef = units.find((u) => u.id === toUnit);
+  const getUnitLabel = (id: string, fallback: string) =>
+    s.units[id as UnitKey] ?? fallback;
 
   const runConversion = (
     cat = category,
@@ -50,8 +66,10 @@ export function UnitConverter() {
     t = toUnit
   ) => {
     trackEvent("calculator_used", { calculator: "unit-converter" });
-    const parsed = parseNumberInput(rawVal, "Value", {
+    const parsed = parseNumberInput(rawVal, c.valueLabel, {
       allowNegative: cat === "temperature",
+      locale,
+      messages: ui.validation,
     });
     if (!parsed.ok) {
       setError(parsed.error);
@@ -64,7 +82,7 @@ export function UnitConverter() {
       setConverted(res);
       trackEvent("calculation_completed", { calculator: "unit-converter" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Conversion failed.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.conversionFailed));
       setConverted(null);
     }
   };
@@ -88,15 +106,18 @@ export function UnitConverter() {
     handleCategoryChange("weight");
   };
 
+  const convertedFormatted =
+    converted !== null ? formatLocalizedNumber(converted, intlLocale, 6) : "";
+
   return (
     <CalculatorShell
-      title="Unit Converter"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runConversion()}
       resultShareText={
         converted !== null && fromDef && toDef
-          ? `${valueStr} ${fromDef.symbol} = ${converted} ${toDef.symbol}`
+          ? `${valueStr} ${fromDef.symbol} = ${convertedFormatted} ${toDef.symbol}`
           : undefined
       }
       resultSlot={
@@ -105,32 +126,32 @@ export function UnitConverter() {
         toDef && (
           <div className="tabular-nums">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Converted Value
+              {c.convertedValueHeading}
             </p>
             <p className="mt-1 text-3xl font-bold text-slate-900">
-              {converted} {toDef.symbol}
+              {convertedFormatted} {toDef.symbol}
             </p>
             <p className="mt-1 text-sm text-slate-700">
-              {valueStr} {fromDef.label} ({fromDef.symbol}) = {converted}{" "}
-              {toDef.label} ({toDef.symbol})
+              {valueStr} {getUnitLabel(fromDef.id, fromDef.label)} ({fromDef.symbol}) ={" "}
+              {convertedFormatted} {getUnitLabel(toDef.id, toDef.label)} ({toDef.symbol})
             </p>
           </div>
         )
       }
     >
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((c) => (
+        {CATEGORY_IDS.map((catId) => (
           <button
-            key={c.id}
+            key={catId}
             type="button"
-            onClick={() => handleCategoryChange(c.id)}
+            onClick={() => handleCategoryChange(catId)}
             className={`rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors ${
-              category === c.id
+              category === catId
                 ? "border-sky-500 bg-sky-50 text-slate-900 font-semibold"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            {c.label}
+            {s.unitCategories[catId]}
           </button>
         ))}
       </div>
@@ -141,12 +162,12 @@ export function UnitConverter() {
             htmlFor="uc-value"
             className="block text-sm font-semibold text-slate-800"
           >
-            Value
+            {c.valueLabel}
           </label>
           <input
             id="uc-value"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={valueStr}
             onChange={(e) => {
               setValueStr(e.target.value);
@@ -161,7 +182,7 @@ export function UnitConverter() {
             htmlFor="uc-from"
             className="block text-sm font-semibold text-slate-800"
           >
-            From
+            {c.fromLabel}
           </label>
           <select
             id="uc-from"
@@ -174,7 +195,7 @@ export function UnitConverter() {
           >
             {units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.label} ({u.symbol})
+                {getUnitLabel(u.id, u.label)} ({u.symbol})
               </option>
             ))}
           </select>
@@ -184,11 +205,11 @@ export function UnitConverter() {
           <button
             type="button"
             onClick={handleSwap}
-            aria-label="Swap units"
+            aria-label={c.swapAria}
             className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 w-full sm:w-auto"
           >
             <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-            <span>Swap</span>
+            <span>{c.swapLabel}</span>
           </button>
         </div>
 
@@ -197,7 +218,7 @@ export function UnitConverter() {
             htmlFor="uc-to"
             className="block text-sm font-semibold text-slate-800"
           >
-            To
+            {c.toLabel}
           </label>
           <select
             id="uc-to"
@@ -210,7 +231,7 @@ export function UnitConverter() {
           >
             {units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.label} ({u.symbol})
+                {getUnitLabel(u.id, u.label)} ({u.symbol})
               </option>
             ))}
           </select>

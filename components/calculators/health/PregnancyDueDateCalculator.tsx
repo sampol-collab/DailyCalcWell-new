@@ -2,15 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculatePregnancyDueDate,
   PregnancyEstimateResult,
 } from "@/lib/calculations/health";
 import { LAST_EDITORIAL_REVIEW } from "@/lib/constants/calculators";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import {
   formatISODateUTC,
+  formatLocalizedNumber,
+  formatTemplate,
   parseISODateUTC,
   parseNumberInput,
 } from "@/lib/validation/inputs";
@@ -35,14 +40,19 @@ function defaultLmpISO(): string {
 const STATIC_LMP_ISO = lmpFromBase(STATIC_BASE_DATE);
 
 export function PregnancyDueDateCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.pregnancyDueDate;
+
   const [lmpDate, setLmpDate] = useState(STATIC_LMP_ISO);
   const [cycleLength, setCycleLength] = useState("28");
   const [baseYear, setBaseYear] = useState(STATIC_BASE_DATE.getUTCFullYear());
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PregnancyEstimateResult | null>(() => {
-    const parsed = parseISODateUTC(STATIC_LMP_ISO, "Last menstrual period");
+    const parsed = parseISODateUTC(STATIC_LMP_ISO, c.lmpValidation, ui.validation);
     return parsed.ok
-      ? calculatePregnancyDueDate(parsed.value, STATIC_BASE_DATE, 28)
+      ? calculatePregnancyDueDate(parsed.value, STATIC_BASE_DATE, 28, intlLocale)
       : null;
   });
 
@@ -51,26 +61,28 @@ export function PregnancyDueDateCalculator() {
     const nextLmp = lmpFromBase(today);
     setLmpDate(nextLmp);
     setBaseYear(today.getUTCFullYear());
-    const parsed = parseISODateUTC(nextLmp, "Last menstrual period");
+    const parsed = parseISODateUTC(nextLmp, c.lmpValidation, ui.validation);
     if (parsed.ok) {
-      setResult(calculatePregnancyDueDate(parsed.value, today, 28));
+      setResult(calculatePregnancyDueDate(parsed.value, today, 28, intlLocale));
     }
-  }, []);
+  }, [c.lmpValidation, intlLocale, ui.validation]);
 
   const runCalculation = (nextLmp = lmpDate, nextCycle = cycleLength) => {
     trackEvent("calculator_used", {
       calculator: "pregnancy-due-date-calculator",
     });
-    const parsedLmp = parseISODateUTC(nextLmp, "Last menstrual period date");
+    const parsedLmp = parseISODateUTC(nextLmp, c.lmpValidation, ui.validation);
     if (!parsedLmp.ok) {
       setError(parsedLmp.error);
       setResult(null);
       return;
     }
-    const parsedCycle = parseNumberInput(nextCycle, "Average cycle length (days)", {
+    const parsedCycle = parseNumberInput(nextCycle, c.cycleLengthValidation, {
       min: 21,
       max: 35,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
     if (!parsedCycle.ok) {
       setError(parsedCycle.error);
@@ -81,7 +93,8 @@ export function PregnancyDueDateCalculator() {
       const res = calculatePregnancyDueDate(
         parsedLmp.value,
         todayUTC(),
-        parsedCycle.value
+        parsedCycle.value,
+        intlLocale
       );
       setError(null);
       setResult(res);
@@ -89,7 +102,7 @@ export function PregnancyDueDateCalculator() {
         calculator: "pregnancy-due-date-calculator",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setResult(null);
     }
   };
@@ -101,15 +114,23 @@ export function PregnancyDueDateCalculator() {
     runCalculation(def, "28");
   };
 
+  const trimesterLabel = result
+    ? s.trimesters[String(result.trimester) as "1" | "2" | "3"]
+    : "";
+
   return (
     <CalculatorShell
-      title="Pregnancy Due Date Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Estimated Due Date: ${result.dueDateReadable} (Estimated gestational age: ${result.gestationalWeeks}w ${result.gestationalDays}d). Estimate only.`
+          ? formatTemplate(c.shareTemplate, {
+              dueDate: result.dueDateReadable,
+              weeks: formatLocalizedNumber(result.gestationalWeeks, intlLocale, 0),
+              days: formatLocalizedNumber(result.gestationalDays, intlLocale, 0),
+            })
           : undefined
       }
       resultSlot={
@@ -118,7 +139,7 @@ export function PregnancyDueDateCalculator() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Due Date
+                  {c.dueDateHeading}
                 </p>
                 <p className="text-2xl font-bold text-slate-900">
                   {result.dueDateReadable}
@@ -126,24 +147,25 @@ export function PregnancyDueDateCalculator() {
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Gestational Age
+                  {c.gestationalAgeHeading}
                 </p>
                 <p className="text-2xl font-bold text-slate-900">
-                  {result.gestationalWeeks} weeks, {result.gestationalDays} days
+                  {formatTemplate(c.gestationalAgeFormatted, {
+                    weeks: formatLocalizedNumber(result.gestationalWeeks, intlLocale, 0),
+                    days: formatLocalizedNumber(result.gestationalDays, intlLocale, 0),
+                  })}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Estimated Trimester
+                  {c.trimesterHeading}
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  {result.trimesterLabel}
+                  {trimesterLabel}
                 </p>
               </div>
             </div>
-            <p className="text-xs text-slate-600">
-              Based on the standard 280-day (40-week) assumption adjusted for cycle length. Actual delivery dates vary and ultrasound dating by a clinician may be more accurate.
-            </p>
+            <p className="text-xs text-slate-600">{c.disclaimer}</p>
           </div>
         )
       }
@@ -151,11 +173,11 @@ export function PregnancyDueDateCalculator() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="pdd-lmp" className="block text-sm font-semibold text-slate-800">
-            First Day of Last Menstrual Period (LMP)
+            {c.lmpLabel}
           </label>
           <DatePicker
             id="pdd-lmp"
-            ariaLabel="First Day of Last Menstrual Period"
+            ariaLabel={c.lmpAria}
             value={lmpDate}
             minYear={baseYear - 2}
             maxYear={baseYear + 1}
@@ -167,14 +189,12 @@ export function PregnancyDueDateCalculator() {
         </div>
         <div>
           <label htmlFor="pdd-cycle" className="block text-sm font-semibold text-slate-800">
-            Average Menstrual Cycle Length (21–35 days)
+            {c.cycleLengthLabel}
           </label>
           <input
             id="pdd-cycle"
-            type="number"
-            min="21"
-            max="35"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={cycleLength}
             onChange={(e) => {
               setCycleLength(e.target.value);

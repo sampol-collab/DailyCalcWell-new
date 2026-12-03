@@ -5,6 +5,7 @@ import { CalculatorShell } from "@/components/calculators/CalculatorShell";
 import { useLocale } from "@/components/i18n/LocaleContext";
 import { CurrencySelect } from "@/components/ui/CurrencySelect";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculatePercentage,
   formatCurrencyValue,
@@ -14,21 +15,26 @@ import {
 import { DEFAULT_CURRENCY_BY_LOCALE } from "@/lib/constants/currencies";
 import { LOCALE_CONFIG } from "@/lib/i18n/config";
 import { getPriceUi } from "@/lib/i18n/price-ui";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
-const MODES: { id: PercentageMode; label: string; aLabel: string; bLabel: string }[] = [
-  { id: "percentOf", label: "X% of Y", aLabel: "Percentage (%)", bLabel: "Total Value (Y)" },
-  { id: "whatPercent", label: "X is what % of Y", aLabel: "Part Value (X)", bLabel: "Whole Value (Y)" },
-  { id: "increase", label: "Percentage Increase", aLabel: "Original Value", bLabel: "Increase (%)" },
-  { id: "decrease", label: "Percentage Decrease", aLabel: "Original Value", bLabel: "Decrease (%)" },
-  { id: "difference", label: "Percentage Difference", aLabel: "Value A", bLabel: "Value B" },
-  { id: "change", label: "Percentage Change", aLabel: "Initial Value", bLabel: "New Value" },
+const MODE_IDS: PercentageMode[] = [
+  "percentOf",
+  "whatPercent",
+  "increase",
+  "decrease",
+  "difference",
+  "change",
 ];
 
 export function PercentageCalculator() {
-  const { locale } = useLocale();
+  const { locale, ui } = useLocale();
   const intlLocale = LOCALE_CONFIG[locale].intlLocale;
   const pctPriceUi = getPriceUi(locale).percentagePrice;
+  const c = ui.calculators.percentage;
 
   const [mode, setMode] = useState<PercentageMode>("percentOf");
   const [valA, setValA] = useState("18");
@@ -42,7 +48,7 @@ export function PercentageCalculator() {
     calculatePercentage("percentOf", 18, 2500)
   );
 
-  const activeMeta = MODES.find((m) => m.id === mode)!;
+  const activeMeta = c.modes[mode];
 
   const isMonetaryPrimary =
     asCurrency &&
@@ -60,14 +66,20 @@ export function PercentageCalculator() {
     rawB: string = valB
   ) => {
     trackEvent("calculator_used", { calculator: "percentage-calculator" });
-    const meta = MODES.find((m) => m.id === nextMode)!;
-    const parsedA = parseNumberInput(rawA, meta.aLabel);
+    const meta = c.modes[nextMode];
+    const parsedA = parseNumberInput(rawA, meta.aLabel, {
+      locale,
+      messages: ui.validation,
+    });
     if (!parsedA.ok) {
       setError(parsedA.error);
       setResult(null);
       return;
     }
-    const parsedB = parseNumberInput(rawB, meta.bLabel);
+    const parsedB = parseNumberInput(rawB, meta.bLabel, {
+      locale,
+      messages: ui.validation,
+    });
     if (!parsedB.ok) {
       setError(parsedB.error);
       setResult(null);
@@ -79,7 +91,9 @@ export function PercentageCalculator() {
       setResult(res);
       trackEvent("calculation_completed", { calculator: "percentage-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(
+        formatCalculationError(err, ui.calculators.errors, c.invalidInputs)
+      );
       setResult(null);
     }
   };
@@ -93,26 +107,54 @@ export function PercentageCalculator() {
     setResult(calculatePercentage("percentOf", 18, 2500));
   };
 
+  const formatPlainPrimary = (res: PercentageResult) => {
+    const formattedNum = formatLocalizedNumber(res.primaryValue, intlLocale, 6);
+    if (res.formattedPrimary.endsWith("%")) {
+      const prefix =
+        mode === "change" && res.primaryValue > 0 ? "+" : "";
+      return `${prefix}${formattedNum}%`;
+    }
+    return formattedNum;
+  };
+
+  const formatPlainSecondary = (res: PercentageResult) => {
+    if (!res.secondaryValue) return "";
+    const num = Number(res.secondaryValue);
+    if (!Number.isFinite(num)) return res.secondaryValue;
+    const formatted = formatLocalizedNumber(Math.abs(num), intlLocale, 6);
+    if (res.secondaryValue.startsWith("+")) return `+${formatted}`;
+    if (res.secondaryValue.startsWith("-")) return `-${formatted}`;
+    return formatLocalizedNumber(num, intlLocale, 6);
+  };
+
   const displayPrimary = result
     ? isMonetaryPrimary
       ? formatCurrencyValue(result.primaryValue, currency, intlLocale)
-      : result.formattedPrimary
+      : formatPlainPrimary(result)
     : "";
 
   const displaySecondary =
     result && result.secondaryValue
       ? isMonetarySecondary
         ? formatCurrencyValue(Number(result.secondaryValue), currency, intlLocale)
-        : result.secondaryValue
+        : formatPlainSecondary(result)
       : "";
 
+  const secondaryLabel = result?.secondaryKind
+    ? c.secondaryLabels[result.secondaryKind]
+    : result?.secondaryLabel;
+
   const shareText = result
-    ? `${activeMeta.label}: ${displayPrimary} (${result.formulaUsed})`
+    ? formatTemplate(c.shareTemplate, {
+        mode: activeMeta.label,
+        primary: displayPrimary,
+        formula: result.formulaUsed,
+      })
     : undefined;
 
   return (
     <CalculatorShell
-      title="Percentage Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
@@ -121,19 +163,19 @@ export function PercentageCalculator() {
         result && (
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              {activeMeta.label} Result
+              {formatTemplate(c.resultHeading, { mode: activeMeta.label })}
             </p>
             <p className="text-3xl font-bold text-slate-900 tabular-nums">
               {displayPrimary}
             </p>
-            {result.secondaryLabel && result.secondaryValue && (
+            {secondaryLabel && result.secondaryValue && (
               <p className="text-sm text-slate-700 tabular-nums">
-                <span className="font-medium">{result.secondaryLabel}:</span>{" "}
+                <span className="font-medium">{secondaryLabel}:</span>{" "}
                 {displaySecondary}
               </p>
             )}
             <p className="pt-1 font-mono text-xs text-slate-600 tabular-nums">
-              Formula: {result.formulaUsed}
+              {c.formulaLabel}: {result.formulaUsed}
             </p>
           </div>
         )
@@ -141,24 +183,24 @@ export function PercentageCalculator() {
     >
       <div>
         <span className="block text-sm font-semibold text-slate-800 mb-2">
-          Calculation Type
+          {c.calculationType}
         </span>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {MODES.map((m) => (
+          {MODE_IDS.map((mId) => (
             <button
-              key={m.id}
+              key={mId}
               type="button"
               onClick={() => {
-                setMode(m.id);
-                runCalculation(m.id, valA, valB);
+                setMode(mId);
+                runCalculation(mId, valA, valB);
               }}
               className={`rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium text-left transition-colors focus-visible:outline-2 focus-visible:outline-sky-600 ${
-                mode === m.id
+                mode === mId
                   ? "border-sky-500 bg-sky-50 text-slate-900 font-semibold"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              {m.label}
+              {c.modes[mId].label}
             </button>
           ))}
         </div>
@@ -215,8 +257,8 @@ export function PercentageCalculator() {
           </label>
           <input
             id="pct-input-a"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={valA}
             onChange={(e) => {
               setValA(e.target.value);
@@ -235,8 +277,8 @@ export function PercentageCalculator() {
           </label>
           <input
             id="pct-input-b"
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
             value={valB}
             onChange={(e) => {
               setValB(e.target.value);

@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateBmrMifflinStJeor,
   feetInchesToCm,
@@ -10,9 +12,19 @@ import {
   poundsToKg,
   UnitSystem,
 } from "@/lib/calculations/health";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 export function BmrCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.bmr;
+
   const [unit, setUnit] = useState<UnitSystem>("metric");
   const [sex, setSex] = useState<FormulaSex>("female");
   const [age, setAge] = useState("30");
@@ -37,10 +49,12 @@ export function BmrCalculator() {
     nLb = weightLb
   ) => {
     trackEvent("calculator_used", { calculator: "bmr-calculator" });
-    const pAge = parseNumberInput(nAge, "Age (years)", {
+    const pAge = parseNumberInput(nAge, c.ageValidation, {
       min: 15,
       max: 110,
       integer: true,
+      locale,
+      messages: ui.validation,
     });
     if (!pAge.ok) {
       setError(pAge.error);
@@ -51,13 +65,23 @@ export function BmrCalculator() {
     let h = 0;
     let w = 0;
     if (nUnit === "metric") {
-      const pH = parseNumberInput(nCm, "Height (cm)", { min: 100, max: 250 });
+      const pH = parseNumberInput(nCm, s.heightCm, {
+        min: 100,
+        max: 250,
+        locale,
+        messages: ui.validation,
+      });
       if (!pH.ok) {
         setError(pH.error);
         setBmr(null);
         return;
       }
-      const pW = parseNumberInput(nKg, "Weight (kg)", { min: 25, max: 350 });
+      const pW = parseNumberInput(nKg, s.weightKg, {
+        min: 25,
+        max: 350,
+        locale,
+        messages: ui.validation,
+      });
       if (!pW.ok) {
         setError(pW.error);
         setBmr(null);
@@ -66,26 +90,35 @@ export function BmrCalculator() {
       h = pH.value;
       w = pW.value;
     } else {
-      const pFt = parseNumberInput(nFt, "Height (feet)", {
+      const pFt = parseNumberInput(nFt, s.heightFeet, {
         min: 3,
         max: 8,
         integer: true,
+        locale,
+        messages: ui.validation,
       });
       if (!pFt.ok) {
         setError(pFt.error);
         setBmr(null);
         return;
       }
-      const pIn = parseNumberInput(nIn === "" ? "0" : nIn, "Height (inches)", {
+      const pIn = parseNumberInput(nIn === "" ? "0" : nIn, s.heightInches, {
         min: 0,
         max: 11.99,
+        locale,
+        messages: ui.validation,
       });
       if (!pIn.ok) {
         setError(pIn.error);
         setBmr(null);
         return;
       }
-      const pLb = parseNumberInput(nLb, "Weight (lb)", { min: 55, max: 770 });
+      const pLb = parseNumberInput(nLb, s.weightLb, {
+        min: 55,
+        max: 770,
+        locale,
+        messages: ui.validation,
+      });
       if (!pLb.ok) {
         setError(pLb.error);
         setBmr(null);
@@ -101,7 +134,7 @@ export function BmrCalculator() {
       setBmr(val);
       trackEvent("calculation_completed", { calculator: "bmr-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, s.invalidInputs));
       setBmr(null);
     }
   };
@@ -117,29 +150,30 @@ export function BmrCalculator() {
     runCalculation(unit, "female", "30", "165", "62", "5", "5", "137");
   };
 
+  const bmrFormatted =
+    bmr !== null ? formatLocalizedNumber(bmr, intlLocale, 0) : "";
+
   return (
     <CalculatorShell
-      title="BMR Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         bmr !== null
-          ? `Estimated BMR (Mifflin-St Jeor): ${bmr.toLocaleString()} kcal/day (resting estimate only).`
+          ? formatTemplate(c.shareTemplate, { bmr: bmrFormatted })
           : undefined
       }
       resultSlot={
         bmr !== null && (
           <div className="tabular-nums">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Estimated Basal Metabolic Rate (Mifflin-St Jeor)
+              {c.resultHeading}
             </p>
             <p className="mt-1 text-3xl font-bold text-slate-900">
-              {bmr.toLocaleString("en-US")} kcal / day
+              {bmrFormatted} {c.kcalPerDay}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600">
-              Estimated resting energy expenditure only. Daily life and exercise burn additional calories beyond BMR.
-            </p>
+            <p className="mt-1.5 text-xs text-slate-600">{c.note}</p>
           </div>
         )
       }
@@ -147,7 +181,7 @@ export function BmrCalculator() {
       <div className="flex flex-wrap gap-6">
         <div>
           <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Units
+            {s.unitsLabel}
           </span>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
             {(["metric", "imperial"] as const).map((u) => (
@@ -164,7 +198,7 @@ export function BmrCalculator() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {u === "metric" ? "Metric (cm / kg)" : "Imperial (ft, in / lb)"}
+                {u === "metric" ? s.metricCmKg : s.imperialFtInLb}
               </button>
             ))}
           </div>
@@ -172,24 +206,24 @@ export function BmrCalculator() {
 
         <div>
           <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Formula Sex Constant
+            {s.formulaSexConstant}
           </span>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-            {(["female", "male"] as const).map((s) => (
+            {(["female", "male"] as const).map((sexOpt) => (
               <button
-                key={s}
+                key={sexOpt}
                 type="button"
                 onClick={() => {
-                  setSex(s);
-                  runCalculation(unit, s, age, heightCm, weightKg, heightFt, heightIn, weightLb);
+                  setSex(sexOpt);
+                  runCalculation(unit, sexOpt, age, heightCm, weightKg, heightFt, heightIn, weightLb);
                 }}
-                className={`rounded-md px-3.5 py-1.5 text-sm font-medium capitalize ${
-                  sex === s
+                className={`rounded-md px-3.5 py-1.5 text-sm font-medium ${
+                  sex === sexOpt
                     ? "bg-white text-slate-900 shadow-xs font-semibold"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {s}
+                {sexOpt === "female" ? s.female : s.male}
               </button>
             ))}
           </div>
@@ -202,14 +236,12 @@ export function BmrCalculator() {
             htmlFor="bmr-age"
             className="block text-sm font-semibold text-slate-800"
           >
-            Age (15–110 years)
+            {c.ageRangeLabel}
           </label>
           <input
             id="bmr-age"
-            type="number"
-            min="15"
-            max="110"
-            step="1"
+            type="text"
+            inputMode="numeric"
             value={age}
             onChange={(e) => {
               setAge(e.target.value);
@@ -226,12 +258,12 @@ export function BmrCalculator() {
                 htmlFor="bmr-cm"
                 className="block text-sm font-semibold text-slate-800"
               >
-                Height (cm)
+                {s.heightCm}
               </label>
               <input
                 id="bmr-cm"
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 value={heightCm}
                 onChange={(e) => {
                   setHeightCm(e.target.value);
@@ -245,12 +277,12 @@ export function BmrCalculator() {
                 htmlFor="bmr-kg"
                 className="block text-sm font-semibold text-slate-800"
               >
-                Weight (kg)
+                {s.weightKg}
               </label>
               <input
                 id="bmr-kg"
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 value={weightKg}
                 onChange={(e) => {
                   setWeightKg(e.target.value);
@@ -268,12 +300,12 @@ export function BmrCalculator() {
                   htmlFor="bmr-ft"
                   className="block text-sm font-semibold text-slate-800"
                 >
-                  Feet
+                  {s.feet}
                 </label>
                 <input
                   id="bmr-ft"
-                  type="number"
-                  step="1"
+                  type="text"
+                  inputMode="numeric"
                   value={heightFt}
                   onChange={(e) => {
                     setHeightFt(e.target.value);
@@ -287,12 +319,12 @@ export function BmrCalculator() {
                   htmlFor="bmr-in"
                   className="block text-sm font-semibold text-slate-800"
                 >
-                  Inches
+                  {s.inches}
                 </label>
                 <input
                   id="bmr-in"
-                  type="number"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   value={heightIn}
                   onChange={(e) => {
                     setHeightIn(e.target.value);
@@ -307,12 +339,12 @@ export function BmrCalculator() {
                 htmlFor="bmr-lb"
                 className="block text-sm font-semibold text-slate-800"
               >
-                Weight (pounds)
+                {ui.calculators.bmi.weightLbLabel}
               </label>
               <input
                 id="bmr-lb"
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 value={weightLb}
                 onChange={(e) => {
                   setWeightLb(e.target.value);

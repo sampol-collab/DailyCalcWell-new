@@ -5,6 +5,7 @@ import {
   gcd,
   roundTo,
 } from "../validation/inputs";
+import { LocalizedCalculationError } from "./errors";
 
 export type CurrencyCode = string;
 
@@ -35,9 +36,17 @@ export type PercentageMode =
   | "difference"
   | "change";
 
+export type PercentageSecondaryKind =
+  | "increaseAmount"
+  | "decreaseAmount"
+  | "absoluteDifference"
+  | "netIncrease"
+  | "netDecrease";
+
 export interface PercentageResult {
   primaryValue: number;
   formattedPrimary: string;
+  secondaryKind?: PercentageSecondaryKind;
   secondaryLabel?: string;
   secondaryValue?: string;
   formulaUsed: string;
@@ -59,7 +68,10 @@ export function calculatePercentage(
     }
     case "whatPercent": {
       if (b === 0) {
-        throw new Error("The total value (denominator) cannot be zero.");
+        throw new LocalizedCalculationError(
+          "percentageWhatPercentZero",
+          "The total value (denominator) cannot be zero."
+        );
       }
       const value = roundTo((a / b) * 100, 4);
       return {
@@ -74,6 +86,7 @@ export function calculatePercentage(
       return {
         primaryValue: finalVal,
         formattedPrimary: String(finalVal),
+        secondaryKind: "increaseAmount",
         secondaryLabel: "Increase Amount",
         secondaryValue: `+${increaseAmt}`,
         formulaUsed: `${a} + (${a} × ${b}%) = ${finalVal}`,
@@ -85,6 +98,7 @@ export function calculatePercentage(
       return {
         primaryValue: finalVal,
         formattedPrimary: String(finalVal),
+        secondaryKind: "decreaseAmount",
         secondaryLabel: "Decrease Amount",
         secondaryValue: `-${decreaseAmt}`,
         formulaUsed: `${a} − (${a} × ${b}%) = ${finalVal}`,
@@ -93,13 +107,17 @@ export function calculatePercentage(
     case "difference": {
       const avg = (Math.abs(a) + Math.abs(b)) / 2;
       if (avg === 0) {
-        throw new Error("Both values cannot be zero for percentage difference.");
+        throw new LocalizedCalculationError(
+          "percentageDifferenceZero",
+          "Both values cannot be zero for percentage difference."
+        );
       }
       const diff = Math.abs(a - b);
       const pct = roundTo((diff / avg) * 100, 4);
       return {
         primaryValue: pct,
         formattedPrimary: `${pct}%`,
+        secondaryKind: "absoluteDifference",
         secondaryLabel: "Absolute Difference",
         secondaryValue: String(roundTo(diff, 6)),
         formulaUsed: `(|${a} − ${b}| / ((|${a}| + |${b}|) / 2)) × 100 = ${pct}%`,
@@ -107,7 +125,10 @@ export function calculatePercentage(
     }
     case "change": {
       if (a === 0) {
-        throw new Error("Initial value cannot be zero when calculating percentage change.");
+        throw new LocalizedCalculationError(
+          "percentageChangeZero",
+          "Initial value cannot be zero when calculating percentage change."
+        );
       }
       const delta = roundTo(b - a, 6);
       const pct = roundTo((delta / Math.abs(a)) * 100, 4);
@@ -115,6 +136,7 @@ export function calculatePercentage(
       return {
         primaryValue: pct,
         formattedPrimary: `${sign}${pct}%`,
+        secondaryKind: delta >= 0 ? "netIncrease" : "netDecrease",
         secondaryLabel: delta >= 0 ? "Net Increase" : "Net Decrease",
         secondaryValue: `${delta >= 0 ? "+" : ""}${delta}`,
         formulaUsed: `((${b} − ${a}) / |${a}|) × 100 = ${sign}${pct}%`,
@@ -135,7 +157,10 @@ export interface AverageResult {
 
 export function calculateArithmeticAverage(values: number[]): AverageResult {
   if (values.length === 0) {
-    throw new Error("Enter at least one number to calculate an average.");
+    throw new LocalizedCalculationError(
+      "averageEmpty",
+      "Enter at least one number to calculate an average."
+    );
   }
   const sum = roundTo(
     values.reduce((acc, v) => acc + v, 0),
@@ -174,14 +199,20 @@ export function calculateWeightedAverage(
   items: WeightedItem[]
 ): WeightedAverageResult {
   if (items.length === 0) {
-    throw new Error("Add at least one value and weight pair.");
+    throw new LocalizedCalculationError(
+      "weightedAverageEmpty",
+      "Add at least one value and weight pair."
+    );
   }
   const totalWeight = roundTo(
     items.reduce((acc, item) => acc + item.weight, 0),
     8
   );
   if (totalWeight <= 0) {
-    throw new Error("Total weight must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "weightedAverageTotalWeightZero",
+      "Total weight must be greater than zero."
+    );
   }
   const weightedSum = roundTo(
     items.reduce((acc, item) => acc + item.value * item.weight, 0),
@@ -206,9 +237,16 @@ export interface AgeResult {
   daysUntilNextBirthday: number;
 }
 
-export function calculateExactAge(dobUTC: Date, asOfUTC: Date): AgeResult {
+export function calculateExactAge(
+  dobUTC: Date,
+  asOfUTC: Date,
+  intlLocale = "en-US"
+): AgeResult {
   if (dobUTC.getTime() > asOfUTC.getTime()) {
-    throw new Error("Date of birth cannot be in the future relative to the target date.");
+    throw new LocalizedCalculationError(
+      "ageFutureDob",
+      "Date of birth cannot be in the future relative to the target date."
+    );
   }
 
   let years = asOfUTC.getUTCFullYear() - dobUTC.getUTCFullYear();
@@ -260,7 +298,7 @@ export function calculateExactAge(dobUTC: Date, asOfUTC: Date): AgeResult {
     totalDays,
     totalWeeks,
     nextBirthdayISO: formatISODateUTC(nextBirthday),
-    nextBirthdayReadable: formatReadableDateUTC(nextBirthday),
+    nextBirthdayReadable: formatReadableDateUTC(nextBirthday, intlLocale),
     daysUntilNextBirthday,
   };
 }
@@ -281,7 +319,10 @@ export interface DateShiftResult {
   dayOfWeek: string;
 }
 
-export function calculateDateShift(input: DateShiftInput): DateShiftResult {
+export function calculateDateShift(
+  input: DateShiftInput,
+  intlLocale = "en-US"
+): DateShiftResult {
   const sign = input.operation === "add" ? 1 : -1;
   const start = input.startDateUTC;
 
@@ -298,14 +339,14 @@ export function calculateDateShift(input: DateShiftInput): DateShiftResult {
   const extraDays = sign * (input.weeks * 7 + input.days);
   shifted.setUTCDate(shifted.getUTCDate() + extraDays);
 
-  const dayOfWeek = shifted.toLocaleDateString("en-US", {
+  const dayOfWeek = shifted.toLocaleDateString(intlLocale, {
     timeZone: "UTC",
     weekday: "long",
   });
 
   return {
     resultDateISO: formatISODateUTC(shifted),
-    resultDateReadable: formatReadableDateUTC(shifted),
+    resultDateReadable: formatReadableDateUTC(shifted, intlLocale),
     dayOfWeek,
   };
 }
@@ -357,10 +398,16 @@ export function calculateDiscount(
   discountPercent: number
 ): DiscountResult {
   if (originalPrice < 0) {
-    throw new Error("Original price cannot be negative.");
+    throw new LocalizedCalculationError(
+      "discountNegativePrice",
+      "Original price cannot be negative."
+    );
   }
   if (discountPercent < 0 || discountPercent > 100) {
-    throw new Error("Discount percentage must be between 0 and 100.");
+    throw new LocalizedCalculationError(
+      "discountPercentRange",
+      "Discount percentage must be between 0 and 100."
+    );
   }
   const discountAmount = roundTo((originalPrice * discountPercent) / 100, 2);
   const finalPrice = roundTo(originalPrice - discountAmount, 2);
@@ -387,10 +434,16 @@ export function calculateProfitLoss(
   sellingPrice: number
 ): ProfitLossResult {
   if (costPrice <= 0) {
-    throw new Error("Cost price must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "profitLossCostZero",
+      "Cost price must be greater than zero."
+    );
   }
   if (sellingPrice < 0) {
-    throw new Error("Selling price cannot be negative.");
+    throw new LocalizedCalculationError(
+      "profitLossNegativeSell",
+      "Selling price cannot be negative."
+    );
   }
   const diff = roundTo(sellingPrice - costPrice, 2);
   const percentageOnCost = roundTo((Math.abs(diff) / costPrice) * 100, 2);
@@ -416,10 +469,16 @@ export interface SimplifiedRatioResult {
 
 export function simplifyRatio(parts: number[]): SimplifiedRatioResult {
   if (parts.length < 2) {
-    throw new Error("Provide at least two numbers to simplify a ratio.");
+    throw new LocalizedCalculationError(
+      "ratioMinTerms",
+      "Provide at least two numbers to simplify a ratio."
+    );
   }
   if (parts.some((p) => p <= 0)) {
-    throw new Error("All ratio terms must be greater than zero.");
+    throw new LocalizedCalculationError(
+      "ratioTermsPositive",
+      "All ratio terms must be greater than zero."
+    );
   }
   // Convert decimals to integers via scaling by power of 10
   const maxDecimals = Math.max(
@@ -442,7 +501,10 @@ export function simplifyRatio(parts: number[]): SimplifiedRatioResult {
 
 export function solveMissingRatio(a: number, b: number, c: number): number {
   if (a === 0 || b <= 0 || c <= 0) {
-    throw new Error("Ratio values must be positive numbers.");
+    throw new LocalizedCalculationError(
+      "ratioSolvePositive",
+      "Ratio values must be positive numbers."
+    );
   }
   return roundTo((b * c) / a, 6);
 }
@@ -454,7 +516,10 @@ export function compareRatios(
   d: number
 ): { comparison: "equal" | "greater" | "less"; leftDecimal: number; rightDecimal: number } {
   if (b === 0 || d === 0) {
-    throw new Error("Second term of each ratio cannot be zero.");
+    throw new LocalizedCalculationError(
+      "ratioCompareZero",
+      "Second term of each ratio cannot be zero."
+    );
   }
   const leftDecimal = roundTo(a / b, 6);
   const rightDecimal = roundTo(c / d, 6);
@@ -490,7 +555,10 @@ export function calculateFraction(
   operation: FractionOperation
 ): FractionResult {
   if (d1 === 0 || d2 === 0) {
-    throw new Error("Fraction denominators cannot be zero.");
+    throw new LocalizedCalculationError(
+      "fractionDenominatorZero",
+      "Fraction denominators cannot be zero."
+    );
   }
   let rawNum = 0;
   let rawDen = 1;
@@ -510,7 +578,10 @@ export function calculateFraction(
       break;
     case "divide":
       if (n2 === 0) {
-        throw new Error("Cannot divide by a fraction whose numerator is zero.");
+        throw new LocalizedCalculationError(
+          "fractionDivideByZero",
+          "Cannot divide by a fraction whose numerator is zero."
+        );
       }
       rawNum = n1 * d2;
       rawDen = d1 * n2;
@@ -622,7 +693,10 @@ export function calculateTimeDuration(
   const startMins = parseTime(startTimeHHMM);
   const endMins = parseTime(endTimeHHMM);
   if (startMins === null || endMins === null) {
-    throw new Error("Please select valid start and end times in 24-hour HH:MM format.");
+    throw new LocalizedCalculationError(
+      "timeDurationInvalidFormat",
+      "Please select valid start and end times in 24-hour HH:MM format."
+    );
   }
 
   let diff = endMins - startMins;
@@ -630,7 +704,10 @@ export function calculateTimeDuration(
 
   if (diff < 0) {
     if (!allowOvernight) {
-      throw new Error("End time is earlier than start time. Enable overnight intervals to span midnight.");
+      throw new LocalizedCalculationError(
+        "timeDurationOvernightDisabled",
+        "End time is earlier than start time. Enable overnight intervals to span midnight."
+      );
     }
     diff += 24 * 60;
     isOvernight = true;
@@ -722,25 +799,44 @@ export function convertUnits(
     if (fromUnitId === "c") celsius = value;
     else if (fromUnitId === "f") celsius = (value - 32) * (5 / 9);
     else if (fromUnitId === "k") {
-      if (value < 0) throw new Error("Kelvin cannot be below absolute zero (0 K).");
+      if (value < 0) {
+        throw new LocalizedCalculationError(
+          "tempKelvinBelowZero",
+          "Kelvin cannot be below absolute zero (0 K)."
+        );
+      }
       celsius = value - 273.15;
-    } else throw new Error("Unsupported source temperature unit.");
+    } else {
+      throw new LocalizedCalculationError(
+        "tempUnsupportedSource",
+        "Unsupported source temperature unit."
+      );
+    }
 
     if (celsius < -273.15) {
-      throw new Error("Temperature cannot be below absolute zero (-273.15 °C).");
+      throw new LocalizedCalculationError(
+        "tempBelowAbsoluteZero",
+        "Temperature cannot be below absolute zero (-273.15 °C)."
+      );
     }
 
     if (toUnitId === "c") return roundTo(celsius, 4);
     if (toUnitId === "f") return roundTo(celsius * (9 / 5) + 32, 4);
     if (toUnitId === "k") return roundTo(celsius + 273.15, 4);
-    throw new Error("Unsupported target temperature unit.");
+    throw new LocalizedCalculationError(
+      "tempUnsupportedTarget",
+      "Unsupported target temperature unit."
+    );
   }
 
   const units = UNIT_DEFINITIONS[category];
   const fromDef = units.find((u) => u.id === fromUnitId);
   const toDef = units.find((u) => u.id === toUnitId);
   if (!fromDef?.toBaseFactor || !toDef?.toBaseFactor) {
-    throw new Error("Unsupported unit selection.");
+    throw new LocalizedCalculationError(
+      "unitUnsupported",
+      "Unsupported unit selection."
+    );
   }
   const baseValue = value * fromDef.toBaseFactor;
   return roundTo(baseValue / toDef.toBaseFactor, 6);

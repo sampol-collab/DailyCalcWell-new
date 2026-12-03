@@ -14,6 +14,17 @@ export const SUPPORTED_LOCALES = [
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 export type NonDefaultLocale = (typeof NON_DEFAULT_LOCALES)[number];
 
+/**
+ * Locales eligible for search engine indexing and inclusion in sitemap.xml / hreflang.
+ * Add "hi", "es", "fr", "de", or "pt" ONLY after Phase 2 (full calculator UI localization)
+ * and guide-depth criteria (>= 85% of English guide depth, human-reviewed copy) are met for that locale.
+ */
+export const INDEXABLE_LOCALES: readonly Locale[] = ["en"] as const;
+
+export function isIndexable(locale: Locale): boolean {
+  return INDEXABLE_LOCALES.includes(locale);
+}
+
 export interface LocaleConfig {
   code: Locale;
   name: string;

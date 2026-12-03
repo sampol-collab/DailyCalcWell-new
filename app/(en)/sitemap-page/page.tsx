@@ -9,6 +9,7 @@ export const metadata = buildPageMetadata({
   description: ui.pages.sitemap.seoDescription,
   path: "/sitemap-page/",
   locale: "en",
+  noIndex: true,
 });
 
 export default function HtmlSitemapPage() {

@@ -9,7 +9,7 @@
     "start": "next start -p 3000 -H 0.0.0.0",
     "clean": "rm -rf .next out dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/calculations.test.ts",
+    "test": "tsx --test tests/calculations.test.ts tests/i18n-keys.test.ts",
     "test:seo": "tsx tests/seo-audit.ts"
   },
   "dependencies": {

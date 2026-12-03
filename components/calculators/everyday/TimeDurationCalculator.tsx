@@ -2,13 +2,25 @@
 
 import { useState } from "react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   calculateTimeDuration,
   TimeDurationResult,
 } from "@/lib/calculations/everyday";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+} from "@/lib/validation/inputs";
 
 export function TimeDurationCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const s = ui.calculators.shared;
+  const c = ui.calculators.timeDuration;
+
   const [startTime, setStartTime] = useState("22:15");
   const [endTime, setEndTime] = useState("06:45");
   const [allowOvernight, setAllowOvernight] = useState(true);
@@ -31,7 +43,7 @@ export function TimeDurationCalculator() {
         calculator: "time-duration-calculator",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid time inputs.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidInputs));
       setResult(null);
     }
   };
@@ -43,15 +55,25 @@ export function TimeDurationCalculator() {
     runCalculation("22:15", "06:45", true);
   };
 
+  const formattedDuration = result
+    ? `${formatLocalizedNumber(result.hours, intlLocale, 0)}${s.hoursShort} ${formatLocalizedNumber(result.minutes, intlLocale, 0)}${s.minutesShort}`
+    : "";
+  const decimalHoursFormatted = result
+    ? formatLocalizedNumber(result.decimalHours, intlLocale, 2)
+    : "";
+
   return (
     <CalculatorShell
-      title="Time Duration Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => runCalculation()}
       resultShareText={
         result
-          ? `Elapsed Duration: ${result.formatted} (${result.decimalHours} decimal hours)`
+          ? formatTemplate(c.shareTemplate, {
+              formatted: formattedDuration,
+              decimalHours: decimalHoursFormatted,
+            })
           : undefined
       }
       resultSlot={
@@ -59,32 +81,32 @@ export function TimeDurationCalculator() {
           <div className="space-y-3 tabular-nums">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Elapsed Duration
+                {c.elapsedDuration}
               </p>
               <p className="text-3xl font-bold text-slate-900">
-                {result.formatted}
+                {formattedDuration}
               </p>
               {result.isOvernight && (
                 <p className="mt-1 text-xs font-medium text-sky-900">
-                  Overnight interval (crosses midnight into the next day).
+                  {c.overnightNote}
                 </p>
               )}
             </div>
             <div className="grid grid-cols-2 gap-4 border-t border-sky-200 pt-3">
               <div>
                 <p className="text-xs font-medium text-slate-600">
-                  Decimal Hours
+                  {c.decimalHours}
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  {result.decimalHours} hrs
+                  {decimalHoursFormatted} {s.hoursUnit}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-600">
-                  Total Minutes
+                  {c.totalMinutes}
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  {result.totalMinutes} mins
+                  {formatLocalizedNumber(result.totalMinutes, intlLocale, 0)} {s.minutesUnit}
                 </p>
               </div>
             </div>
@@ -98,7 +120,7 @@ export function TimeDurationCalculator() {
             htmlFor="td-start"
             className="block text-sm font-semibold text-slate-800"
           >
-            Start Time
+            {c.startTime}
           </label>
           <input
             id="td-start"
@@ -116,7 +138,7 @@ export function TimeDurationCalculator() {
             htmlFor="td-end"
             className="block text-sm font-semibold text-slate-800"
           >
-            End Time
+            {c.endTime}
           </label>
           <input
             id="td-end"
@@ -141,7 +163,7 @@ export function TimeDurationCalculator() {
           }}
           className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-600"
         />
-        <span>Allow overnight interval (if end time is earlier than start time)</span>
+        <span>{c.allowOvernight}</span>
       </label>
     </CalculatorShell>
   );

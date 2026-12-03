@@ -114,7 +114,7 @@ export function CalculatorSearch({
         <div
           role="region"
           aria-live="polite"
-          aria-label="Calculator search results"
+          aria-label={ui.search.resultsAriaLabel}
           className="mt-2 rounded-xl border border-slate-200 bg-white text-left shadow-md overflow-hidden"
         >
           {matches.length === 0 ? (

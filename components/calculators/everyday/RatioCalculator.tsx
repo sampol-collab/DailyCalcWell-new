@@ -3,17 +3,28 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { CalculatorShell } from "@/components/calculators/CalculatorShell";
+import { useLocale } from "@/components/i18n/LocaleContext";
 import { trackEvent } from "@/lib/analytics/ga4";
+import { formatCalculationError } from "@/lib/calculations/errors";
 import {
   compareRatios,
   simplifyRatio,
   solveMissingRatio,
 } from "@/lib/calculations/everyday";
-import { parseNumberInput } from "@/lib/validation/inputs";
+import { LOCALE_CONFIG } from "@/lib/i18n/config";
+import {
+  formatLocalizedNumber,
+  formatTemplate,
+  parseNumberInput,
+} from "@/lib/validation/inputs";
 
 type RatioMode = "simplify" | "solve" | "compare";
 
 export function RatioCalculator() {
+  const { locale, ui } = useLocale();
+  const intlLocale = LOCALE_CONFIG[locale].intlLocale;
+  const c = ui.calculators.ratio;
+
   const [mode, setMode] = useState<RatioMode>("simplify");
   const [terms, setTerms] = useState<string[]>(["12", "18", "30"]);
   const [solveA, setSolveA] = useState("4");
@@ -37,10 +48,16 @@ export function RatioCalculator() {
     trackEvent("calculator_used", { calculator: "ratio-calculator" });
     const nums: number[] = [];
     for (let i = 0; i < nextTerms.length; i++) {
-      const p = parseNumberInput(nextTerms[i], `Ratio Term ${i + 1}`, {
-        allowNegative: false,
-        allowZero: false,
-      });
+      const p = parseNumberInput(
+        nextTerms[i],
+        formatTemplate(c.validationTermLabel, { n: i + 1 }),
+        {
+          allowNegative: false,
+          allowZero: false,
+          locale,
+          messages: ui.validation,
+        }
+      );
       if (!p.ok) {
         setError(p.error);
         return;
@@ -52,43 +69,74 @@ export function RatioCalculator() {
       setError(null);
       trackEvent("calculation_completed", { calculator: "ratio-calculator" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid ratio values.");
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidValues));
     }
   };
 
   const runSolve = (aRaw = solveA, bRaw = solveB, cRaw = solveC) => {
     trackEvent("calculator_used", { calculator: "ratio-calculator" });
-    const a = parseNumberInput(aRaw, "Value A", { allowNegative: false, allowZero: false });
-    const b = parseNumberInput(bRaw, "Value B", { allowNegative: false, allowZero: false });
-    const c = parseNumberInput(cRaw, "Value C", { allowNegative: false, allowZero: false });
-    for (const check of [a, b, c]) {
+    const a = parseNumberInput(aRaw, c.validationA, {
+      allowNegative: false,
+      allowZero: false,
+      locale,
+      messages: ui.validation,
+    });
+    const b = parseNumberInput(bRaw, c.validationB, {
+      allowNegative: false,
+      allowZero: false,
+      locale,
+      messages: ui.validation,
+    });
+    const cv = parseNumberInput(cRaw, c.validationC, {
+      allowNegative: false,
+      allowZero: false,
+      locale,
+      messages: ui.validation,
+    });
+    for (const check of [a, b, cv]) {
       if (!check.ok) {
         setError(check.error);
         return;
       }
     }
-    if (!a.ok || !b.ok || !c.ok) return;
-    setSolvedRes(solveMissingRatio(a.value, b.value, c.value));
-    setError(null);
-    trackEvent("calculation_completed", { calculator: "ratio-calculator" });
+    if (!a.ok || !b.ok || !cv.ok) return;
+    try {
+      setSolvedRes(solveMissingRatio(a.value, b.value, cv.value));
+      setError(null);
+      trackEvent("calculation_completed", { calculator: "ratio-calculator" });
+    } catch (err) {
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidValues));
+    }
   };
 
   const runCompare = (aR = cmpA, bR = cmpB, cR = cmpC, dR = cmpD) => {
     trackEvent("calculator_used", { calculator: "ratio-calculator" });
-    const a = parseNumberInput(aR, "Left A");
-    const b = parseNumberInput(bR, "Left B", { allowZero: false });
-    const c = parseNumberInput(cR, "Right C");
-    const d = parseNumberInput(dR, "Right D", { allowZero: false });
-    for (const check of [a, b, c, d]) {
+    const a = parseNumberInput(aR, c.firstA, { locale, messages: ui.validation });
+    const b = parseNumberInput(bR, c.firstB, {
+      allowZero: false,
+      locale,
+      messages: ui.validation,
+    });
+    const cv = parseNumberInput(cR, c.secondC, { locale, messages: ui.validation });
+    const d = parseNumberInput(dR, c.secondD, {
+      allowZero: false,
+      locale,
+      messages: ui.validation,
+    });
+    for (const check of [a, b, cv, d]) {
       if (!check.ok) {
         setError(check.error);
         return;
       }
     }
-    if (!a.ok || !b.ok || !c.ok || !d.ok) return;
-    setComparedRes(compareRatios(a.value, b.value, c.value, d.value));
-    setError(null);
-    trackEvent("calculation_completed", { calculator: "ratio-calculator" });
+    if (!a.ok || !b.ok || !cv.ok || !d.ok) return;
+    try {
+      setComparedRes(compareRatios(a.value, b.value, cv.value, d.value));
+      setError(null);
+      trackEvent("calculation_completed", { calculator: "ratio-calculator" });
+    } catch (err) {
+      setError(formatCalculationError(err, ui.calculators.errors, c.invalidValues));
+    }
   };
 
   const handleReset = () => {
@@ -106,16 +154,35 @@ export function RatioCalculator() {
     setComparedRes(compareRatios(16, 9, 1920, 1080));
   };
 
+  const solvedFormatted = formatLocalizedNumber(solvedRes, intlLocale, 6);
+  const comparisonSentence =
+    comparedRes.comparison === "equal"
+      ? formatTemplate(c.cmpEqual, { a: cmpA, b: cmpB, c: cmpC, d: cmpD })
+      : comparedRes.comparison === "greater"
+        ? formatTemplate(c.cmpGreater, { a: cmpA, b: cmpB, c: cmpC, d: cmpD })
+        : formatTemplate(c.cmpLess, { a: cmpA, b: cmpB, c: cmpC, d: cmpD });
+
   const shareText =
     mode === "simplify"
-      ? `Simplified Ratio: ${simplifiedRes.formatted}`
+      ? formatTemplate(c.shareSimplify, { formatted: simplifiedRes.formatted })
       : mode === "solve"
-        ? `Proportion ${solveA} : ${solveB} = ${solveC} : ${solvedRes}`
-        : `Ratio Comparison (${cmpA}:${cmpB} vs ${cmpC}:${cmpD}): ${comparedRes.comparison.toUpperCase()}`;
+        ? formatTemplate(c.shareSolve, {
+            a: solveA,
+            b: solveB,
+            c: solveC,
+            x: solvedFormatted,
+          })
+        : formatTemplate(c.shareCompare, {
+            a: cmpA,
+            b: cmpB,
+            c: cmpC,
+            d: cmpD,
+            comparison: comparisonSentence,
+          });
 
   return (
     <CalculatorShell
-      title="Ratio Calculator"
+      title={c.title}
       error={error}
       onReset={handleReset}
       onCalculate={() => {
@@ -129,44 +196,44 @@ export function RatioCalculator() {
           {mode === "simplify" && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Simplified Ratio
+                {c.simplifiedHeading}
               </p>
               <p className="mt-1 text-3xl font-bold text-slate-900">
                 {simplifiedRes.formatted}
               </p>
               <p className="mt-1 text-xs text-slate-600">
-                Divided all terms by GCD factor {simplifiedRes.divisor}.
+                {formatTemplate(c.gcdNote, {
+                  divisor: formatLocalizedNumber(simplifiedRes.divisor, intlLocale, 6),
+                })}
               </p>
             </div>
           )}
           {mode === "solve" && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Missing Ratio Term (X)
+                {c.missingTermHeading}
               </p>
               <p className="mt-1 text-3xl font-bold text-slate-900">
-                X = {solvedRes}
+                X = {solvedFormatted}
               </p>
               <p className="mt-1 text-sm text-slate-700">
-                {solveA} : {solveB} = {solveC} : {solvedRes}
+                {solveA} : {solveB} = {solveC} : {solvedFormatted}
               </p>
             </div>
           )}
           {mode === "compare" && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Comparison Result
+                {c.comparisonHeading}
               </p>
               <p className="mt-1 text-2xl font-bold text-slate-900">
-                {comparedRes.comparison === "equal"
-                  ? `${cmpA}:${cmpB} is equal to ${cmpC}:${cmpD}`
-                  : comparedRes.comparison === "greater"
-                    ? `${cmpA}:${cmpB} is greater than ${cmpC}:${cmpD}`
-                    : `${cmpA}:${cmpB} is smaller than ${cmpC}:${cmpD}`}
+                {comparisonSentence}
               </p>
               <p className="mt-1 text-xs text-slate-600">
-                Decimal values: {comparedRes.leftDecimal} vs.{" "}
-                {comparedRes.rightDecimal}
+                {formatTemplate(c.decimalValues, {
+                  left: formatLocalizedNumber(comparedRes.leftDecimal, intlLocale, 6),
+                  right: formatLocalizedNumber(comparedRes.rightDecimal, intlLocale, 6),
+                })}
               </p>
             </div>
           )}
@@ -174,25 +241,21 @@ export function RatioCalculator() {
       }
     >
       <div className="flex flex-wrap gap-2">
-        {[
-          { id: "simplify" as const, label: "Simplify Ratio" },
-          { id: "solve" as const, label: "Find Missing Value (A:B = C:X)" },
-          { id: "compare" as const, label: "Compare Two Ratios" },
-        ].map((tab) => (
+        {(["simplify", "solve", "compare"] as const).map((tabId) => (
           <button
-            key={tab.id}
+            key={tabId}
             type="button"
             onClick={() => {
-              setMode(tab.id);
+              setMode(tabId);
               setError(null);
             }}
             className={`rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors ${
-              mode === tab.id
+              mode === tabId
                 ? "border-sky-500 bg-sky-50 text-slate-900 font-semibold"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            {tab.label}
+            {c.tabs[tabId]}
           </button>
         ))}
       </div>
@@ -207,13 +270,12 @@ export function RatioCalculator() {
                     htmlFor={`ratio-term-${idx}`}
                     className="block text-xs font-semibold text-slate-700"
                   >
-                    Term {idx + 1}
+                    {formatTemplate(c.termLabel, { n: idx + 1 })}
                   </label>
                   <input
                     id={`ratio-term-${idx}`}
-                    type="number"
-                    min="0.0001"
-                    step="any"
+                    type="text"
+                    inputMode="decimal"
                     value={val}
                     onChange={(e) => {
                       const next = [...terms];
@@ -227,7 +289,7 @@ export function RatioCalculator() {
                 {terms.length > 2 && (
                   <button
                     type="button"
-                    aria-label={`Remove term ${idx + 1}`}
+                    aria-label={formatTemplate(c.removeTermAria, { n: idx + 1 })}
                     onClick={() => {
                       const next = terms.filter((_, i) => i !== idx);
                       setTerms(next);
@@ -247,7 +309,7 @@ export function RatioCalculator() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Add Ratio Term</span>
+            <span>{c.addTermButton}</span>
           </button>
         </div>
       )}
@@ -256,12 +318,12 @@ export function RatioCalculator() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="ratio-a" className="block text-xs font-semibold text-slate-700">
-              A
+              {c.valueA}
             </label>
             <input
               id="ratio-a"
-              type="number"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={solveA}
               onChange={(e) => {
                 setSolveA(e.target.value);
@@ -272,12 +334,12 @@ export function RatioCalculator() {
           </div>
           <div>
             <label htmlFor="ratio-b" className="block text-xs font-semibold text-slate-700">
-              B
+              {c.valueB}
             </label>
             <input
               id="ratio-b"
-              type="number"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={solveB}
               onChange={(e) => {
                 setSolveB(e.target.value);
@@ -288,12 +350,12 @@ export function RatioCalculator() {
           </div>
           <div>
             <label htmlFor="ratio-c" className="block text-xs font-semibold text-slate-700">
-              C (Find X in A:B = C:X)
+              {c.valueCLabel}
             </label>
             <input
               id="ratio-c"
-              type="number"
-              step="any"
+              type="text"
+              inputMode="decimal"
               value={solveC}
               onChange={(e) => {
                 setSolveC(e.target.value);
@@ -308,10 +370,10 @@ export function RatioCalculator() {
       {mode === "compare" && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { id: "cmp-a", label: "First A", val: cmpA, setter: setCmpA, idx: 0 },
-            { id: "cmp-b", label: "First B", val: cmpB, setter: setCmpB, idx: 1 },
-            { id: "cmp-c", label: "Second C", val: cmpC, setter: setCmpC, idx: 2 },
-            { id: "cmp-d", label: "Second D", val: cmpD, setter: setCmpD, idx: 3 },
+            { id: "cmp-a", label: c.firstA, val: cmpA, setter: setCmpA, idx: 0 },
+            { id: "cmp-b", label: c.firstB, val: cmpB, setter: setCmpB, idx: 1 },
+            { id: "cmp-c", label: c.secondC, val: cmpC, setter: setCmpC, idx: 2 },
+            { id: "cmp-d", label: c.secondD, val: cmpD, setter: setCmpD, idx: 3 },
           ].map((item) => (
             <div key={item.id}>
               <label htmlFor={item.id} className="block text-xs font-semibold text-slate-700">
@@ -319,8 +381,8 @@ export function RatioCalculator() {
               </label>
               <input
                 id={item.id}
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 value={item.val}
                 onChange={(e) => {
                   const v = e.target.value;

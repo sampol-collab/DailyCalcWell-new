@@ -84,7 +84,7 @@ export function CalculatorPageLayout({
 
       {guide.medicalDisclaimer && (
         <section
-          aria-label="Medical disclaimer"
+          aria-label={ui.calculatorLayout.healthNoticeTitle}
           className="mb-10 rounded-xl border border-amber-200 bg-amber-50/60 p-5 text-sm text-slate-800"
         >
           <div className="flex items-start gap-3">
