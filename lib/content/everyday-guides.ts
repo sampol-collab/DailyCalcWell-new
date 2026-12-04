@@ -430,7 +430,7 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
       {
         label: "U.S. Small Business Administration – Pricing and Profit Margin Concepts",
         source: "SBA Business Guide",
-        url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances",
+        url: "https://www.sba.gov/counseling/manage-your-business/",
       },
     ],
   },
@@ -740,7 +740,7 @@ export const EVERYDAY_GUIDES: Record<string, CalculatorGuide> = {
       {
         label: "NIST Handbook 44 – Appendix C: General Tables of Units of Measurement",
         source: "NIST",
-        url: "https://www.nist.gov/pml/owm/publications/nist-handbook-44",
+        url: "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition",
       },
     ],
   },

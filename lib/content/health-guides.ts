@@ -58,9 +58,9 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
     ],
     references: [
       {
-        label: "CDC – About Adult BMI & Screening Limitations",
-        source: "Centers for Disease Control and Prevention",
-        url: "https://www.cdc.gov/bmi/adult-calculator/index.html",
+        label: "NIH NHLBI – Adult BMI Calculator & Weight Categories",
+        source: "National Institutes of Health (NIH)",
+        url: "https://www.nhlbi.nih.gov/calculate-your-bmi",
       },
       {
         label: "WHO – Obesity and Overweight Global Adult Classifications",
@@ -192,7 +192,7 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
       {
         label: "NIH National Heart, Lung, and Blood Institute – Aim for a Healthy Weight",
         source: "NIH NHLBI",
-        url: "https://www.nhlbi.nih.gov/health/educational/lose_wt/index.htm",
+        url: "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-weight",
       },
     ],
   },
@@ -443,8 +443,8 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
     references: [
       {
         label: "National Academies – Dietary Reference Intakes for Protein",
-        source: "National Academies Press",
-        url: "https://nap.nationalacademies.org/",
+        source: "National Academies Press / NCBI Bookshelf",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK56068/",
       },
     ],
   },
@@ -507,9 +507,9 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
     ],
     references: [
       {
-        label: "National Academies – Dietary Reference Intakes for Water",
-        source: "National Academies of Sciences",
-        url: "https://www.nationalacademies.org/",
+        label: "NHS – Water, Drinks and Hydration Guidelines",
+        source: "UK National Health Service (NHS)",
+        url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/",
       },
     ],
   },
@@ -633,9 +633,9 @@ export const HEALTH_GUIDES: Record<string, CalculatorGuide> = {
     ],
     references: [
       {
-        label: "ACOG Committee Opinion – Methods for Estimating the Due Date",
-        source: "ACOG",
-        url: "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date",
+        label: "ACOG Committee Opinion No. 700 – Methods for Estimating the Due Date",
+        source: "ACOG / PubMed",
+        url: "https://pubmed.ncbi.nlm.nih.gov/28426621/",
       },
     ],
   },

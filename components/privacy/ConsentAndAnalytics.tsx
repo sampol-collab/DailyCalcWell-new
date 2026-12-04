@@ -14,7 +14,6 @@ import {
   readStoredConsent,
   saveStoredConsent,
   setLatestTcfState,
-  syncAdSenseConsent,
   syncGoogleConsent,
 } from "@/lib/analytics/ga4";
 
@@ -67,11 +66,7 @@ export function ConsentAndAnalytics() {
     setGpcActive(effective.gpcActive);
 
     if (!effective.managedByGoogleCmp) {
-      if (existing) {
-        syncGoogleConsent(existing.analytics, effective.advertising, false);
-      } else {
-        syncAdSenseConsent(effective.advertising, false);
-      }
+      syncGoogleConsent(effective.analytics, effective.advertising, false);
     }
 
     setHydrated(true);

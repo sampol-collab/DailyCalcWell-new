@@ -452,7 +452,7 @@ export const CALCULATORS: CalculatorMeta[] = [
       "ideal-weight-calculator",
       "calorie-calculator",
     ],
-    lastReviewed: "2026-11-24",
+    lastReviewed: "2026-12-03",
   },
   {
     slug: "bmr-calculator",

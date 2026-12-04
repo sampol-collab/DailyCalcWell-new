@@ -49,7 +49,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "U.S. SBA – मूल्य निर्धारण, सकल मार्जिन और लाभ अवधारणाएँ",
         source: "SBA बिज़नेस गाइड",
-        url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances",
+        url: "https://www.sba.gov/counseling/manage-your-business/",
       },
     ],
     "ratio-calculator": [
@@ -80,14 +80,14 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIST हैंडबुक 44 – परिशिष्ट C: माप इकाइयों की सामान्य तालिकाएँ",
         source: "NIST",
-        url: "https://www.nist.gov/pml/owm/publications/nist-handbook-44",
+        url: "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition",
       },
     ],
     "bmi-calculator": [
       {
-        label: "CDC – वयस्क BMI एवं स्क्रीनिंग सीमाओं की जानकारी",
-        source: "रोग नियंत्रण और रोकथाम केंद्र (CDC)",
-        url: "https://www.cdc.gov/bmi/adult-calculator/index.html",
+        label: "NIH NHLBI – वयस्क BMI कैलकुलेटर एवं वजन श्रेणियाँ",
+        source: "राष्ट्रीय स्वास्थ्य संस्थान (NIH)",
+        url: "https://www.nhlbi.nih.gov/calculate-your-bmi",
       },
       {
         label: "WHO – मोटापा एवं अधिक वजन के वैश्विक वयस्क वर्गीकरण",
@@ -106,7 +106,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIH राष्ट्रीय हृदय, फेफड़ा एवं रक्त संस्थान – स्वस्थ वजन मार्गदर्शन",
         source: "NIH NHLBI",
-        url: "https://www.nhlbi.nih.gov/health/educational/lose_wt/index.htm",
+        url: "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-weight",
       },
     ],
     "calorie-calculator": [
@@ -132,15 +132,15 @@ export const LOCALIZED_REFERENCES: Record<
     "protein-calculator": [
       {
         label: "नेशनल एकेडमीज़ – प्रोटीन के लिए आहार संदर्भ सेवन (DRI)",
-        source: "National Academies Press",
-        url: "https://nap.nationalacademies.org/",
+        source: "National Academies Press / NCBI Bookshelf",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK56068/",
       },
     ],
     "water-intake-calculator": [
       {
-        label: "नेशनल एकेडमीज़ – जल और इलेक्ट्रोलाइट्स के लिए आहार संदर्भ सेवन",
-        source: "नेशनल एकेडमी ऑफ साइंसेज़",
-        url: "https://www.nationalacademies.org/",
+        label: "NHS – जल, पेय और दैनिक जलयोजन दिशानिर्देश",
+        source: "यूके राष्ट्रीय स्वास्थ्य सेवा (NHS)",
+        url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/",
       },
     ],
     "pregnancy-weeks-to-months": [
@@ -152,9 +152,9 @@ export const LOCALIZED_REFERENCES: Record<
     ],
     "pregnancy-due-date-calculator": [
       {
-        label: "ACOG समिति मत – प्रसव की अनुमानित तिथि निर्धारित करने की विधियाँ",
-        source: "ACOG",
-        url: "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date",
+        label: "ACOG समिति मत सं. 700 – प्रसव की अनुमानित तिथि निर्धारित करने की विधियाँ",
+        source: "ACOG / PubMed",
+        url: "https://pubmed.ncbi.nlm.nih.gov/28426621/",
       },
     ],
     "pregnancy-calculator": [
@@ -217,7 +217,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "SBA de EE. UU. – Conceptos de precios, margen bruto y recargo",
         source: "Guía Empresarial SBA",
-        url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances",
+        url: "https://www.sba.gov/counseling/manage-your-business/",
       },
     ],
     "ratio-calculator": [
@@ -248,14 +248,14 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "Manual 44 del NIST – Apéndice C: Tablas generales de unidades de medida",
         source: "NIST",
-        url: "https://www.nist.gov/pml/owm/publications/nist-handbook-44",
+        url: "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition",
       },
     ],
     "bmi-calculator": [
       {
-        label: "CDC – Información sobre el IMC en adultos y limitaciones de cribado",
-        source: "Centros para el Control y la Prevención de Enfermedades (CDC)",
-        url: "https://www.cdc.gov/bmi/adult-calculator/index.html",
+        label: "NIH NHLBI – Calculadora de IMC para adultos y categorías de peso",
+        source: "Institutos Nacionales de Salud (NIH)",
+        url: "https://www.nhlbi.nih.gov/calculate-your-bmi",
       },
       {
         label: "OMS – Clasificación mundial de obesidad y sobrepeso en adultos",
@@ -274,7 +274,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIH NHLBI – Guía para alcanzar y mantener un peso saludable",
         source: "Institutos Nacionales de Salud (NIH)",
-        url: "https://www.nhlbi.nih.gov/health/educational/lose_wt/index.htm",
+        url: "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-weight",
       },
     ],
     "calorie-calculator": [
@@ -300,15 +300,15 @@ export const LOCALIZED_REFERENCES: Record<
     "protein-calculator": [
       {
         label: "Academias Nacionales – Ingestas Dietéticas de Referencia para proteínas",
-        source: "National Academies Press",
-        url: "https://nap.nationalacademies.org/",
+        source: "National Academies Press / NCBI Bookshelf",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK56068/",
       },
     ],
     "water-intake-calculator": [
       {
-        label: "Academias Nacionales – Ingestas Dietéticas de Referencia para agua",
-        source: "Academias Nacionales de Ciencias",
-        url: "https://www.nationalacademies.org/",
+        label: "NHS – Guía sobre agua, bebidas e hidratación diaria",
+        source: "Servicio Nacional de Salud del Reino Unido (NHS)",
+        url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/",
       },
     ],
     "pregnancy-weeks-to-months": [
@@ -320,9 +320,9 @@ export const LOCALIZED_REFERENCES: Record<
     ],
     "pregnancy-due-date-calculator": [
       {
-        label: "Opinión del Comité ACOG – Métodos para estimar la fecha probable de parto",
-        source: "ACOG",
-        url: "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date",
+        label: "Opinión del Comité ACOG N.º 700 – Métodos para estimar la fecha probable de parto",
+        source: "ACOG / PubMed",
+        url: "https://pubmed.ncbi.nlm.nih.gov/28426621/",
       },
     ],
     "pregnancy-calculator": [
@@ -385,7 +385,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "SBA – Principes de tarification, marge brute et taux de marque",
         source: "Guide de gestion SBA",
-        url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances",
+        url: "https://www.sba.gov/counseling/manage-your-business/",
       },
     ],
     "ratio-calculator": [
@@ -416,14 +416,14 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "Manuel NIST 44 – Annexe C : Tables générales des unités de mesure",
         source: "NIST",
-        url: "https://www.nist.gov/pml/owm/publications/nist-handbook-44",
+        url: "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition",
       },
     ],
     "bmi-calculator": [
       {
-        label: "CDC – IMC adulte et limites de l'indice de masse corporelle",
-        source: "Centers for Disease Control and Prevention (CDC)",
-        url: "https://www.cdc.gov/bmi/adult-calculator/index.html",
+        label: "NIH NHLBI – Calculateur d'IMC adulte et catégories pondérales",
+        source: "National Institutes of Health (NIH)",
+        url: "https://www.nhlbi.nih.gov/calculate-your-bmi",
       },
       {
         label: "OMS – Classifications mondiales du surpoids et de l'obésité chez l'adulte",
@@ -442,7 +442,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIH NHLBI – Objectifs caloriques et maintien d'un poids santé",
         source: "National Institutes of Health (NIH)",
-        url: "https://www.nhlbi.nih.gov/health/educational/lose_wt/index.htm",
+        url: "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-weight",
       },
     ],
     "calorie-calculator": [
@@ -468,15 +468,15 @@ export const LOCALIZED_REFERENCES: Record<
     "protein-calculator": [
       {
         label: "Académies nationales américaines – Apports nutritionnels de référence en protéines",
-        source: "National Academies Press",
-        url: "https://nap.nationalacademies.org/",
+        source: "National Academies Press / NCBI Bookshelf",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK56068/",
       },
     ],
     "water-intake-calculator": [
       {
-        label: "Académies nationales – Apports hydriques journaliers de référence",
-        source: "National Academies of Sciences",
-        url: "https://www.nationalacademies.org/",
+        label: "NHS – Recommandations sur l'eau, les boissons et l'hydratation",
+        source: "National Health Service (NHS)",
+        url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/",
       },
     ],
     "pregnancy-weeks-to-months": [
@@ -488,9 +488,9 @@ export const LOCALIZED_REFERENCES: Record<
     ],
     "pregnancy-due-date-calculator": [
       {
-        label: "Avis du comité ACOG – Méthodes d'estimation de la date prévue d'accouchement",
-        source: "ACOG",
-        url: "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date",
+        label: "Avis du comité ACOG n° 700 – Méthodes d'estimation de la date prévue d'accouchement",
+        source: "ACOG / PubMed",
+        url: "https://pubmed.ncbi.nlm.nih.gov/28426621/",
       },
     ],
     "pregnancy-calculator": [
@@ -553,7 +553,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "U.S. SBA – Grundlagen zu Preisgestaltung, Gewinnmarge und Aufschlag",
         source: "SBA Business Guide",
-        url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances",
+        url: "https://www.sba.gov/counseling/manage-your-business/",
       },
     ],
     "ratio-calculator": [
@@ -584,14 +584,14 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIST Handbuch 44 – Anhang C: Allgemeine Tabellen der Maßeinheiten",
         source: "NIST",
-        url: "https://www.nist.gov/pml/owm/publications/nist-handbook-44",
+        url: "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition",
       },
     ],
     "bmi-calculator": [
       {
-        label: "CDC – Informationen zum Erwachsenen-BMI und Screening-Grenzen",
-        source: "Centers for Disease Control and Prevention (CDC)",
-        url: "https://www.cdc.gov/bmi/adult-calculator/index.html",
+        label: "NIH NHLBI – BMI-Rechner für Erwachsene und Gewichtskategorien",
+        source: "National Institutes of Health (NIH)",
+        url: "https://www.nhlbi.nih.gov/calculate-your-bmi",
       },
       {
         label: "WHO – Globale Klassifikation von Übergewicht und Adipositas bei Erwachsenen",
@@ -610,7 +610,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIH NHLBI – Leitfaden für gesundes Körpergewicht und Energiebilanz",
         source: "National Institutes of Health (NIH)",
-        url: "https://www.nhlbi.nih.gov/health/educational/lose_wt/index.htm",
+        url: "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-weight",
       },
     ],
     "calorie-calculator": [
@@ -636,15 +636,15 @@ export const LOCALIZED_REFERENCES: Record<
     "protein-calculator": [
       {
         label: "National Academies – Referenzwerte für die Proteinzufuhr (DRI)",
-        source: "National Academies Press",
-        url: "https://nap.nationalacademies.org/",
+        source: "National Academies Press / NCBI Bookshelf",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK56068/",
       },
     ],
     "water-intake-calculator": [
       {
-        label: "National Academies – Referenzwerte für den täglichen Flüssigkeitsbedarf",
-        source: "National Academies of Sciences",
-        url: "https://www.nationalacademies.org/",
+        label: "NHS – Leitfaden zu Wasser, Getränken und täglicher Hydration",
+        source: "UK National Health Service (NHS)",
+        url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/",
       },
     ],
     "pregnancy-weeks-to-months": [
@@ -656,9 +656,9 @@ export const LOCALIZED_REFERENCES: Record<
     ],
     "pregnancy-due-date-calculator": [
       {
-        label: "ACOG Committee Opinion – Methoden zur Bestimmung des Entbindungstermins",
-        source: "ACOG",
-        url: "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date",
+        label: "ACOG Committee Opinion Nr. 700 – Methoden zur Bestimmung des Entbindungstermins",
+        source: "ACOG / PubMed",
+        url: "https://pubmed.ncbi.nlm.nih.gov/28426621/",
       },
     ],
     "pregnancy-calculator": [
@@ -721,7 +721,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "SBA dos EUA – Conceitos de precificação, margem bruta e markup",
         source: "Guia Empresarial SBA",
-        url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances",
+        url: "https://www.sba.gov/counseling/manage-your-business/",
       },
     ],
     "ratio-calculator": [
@@ -752,14 +752,14 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "Manual 44 do NIST – Apêndice C: Tabelas gerais de unidades de medida",
         source: "NIST",
-        url: "https://www.nist.gov/pml/owm/publications/nist-handbook-44",
+        url: "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition",
       },
     ],
     "bmi-calculator": [
       {
-        label: "CDC – Sobre o IMC adulto e limitações de triagem",
-        source: "Centers for Disease Control and Prevention (CDC)",
-        url: "https://www.cdc.gov/bmi/adult-calculator/index.html",
+        label: "NIH NHLBI – Calculadora de IMC adulto e categorias de peso",
+        source: "National Institutes of Health (NIH)",
+        url: "https://www.nhlbi.nih.gov/calculate-your-bmi",
       },
       {
         label: "OMS – Classificações globais de sobrepeso e obesidade em adultos",
@@ -778,7 +778,7 @@ export const LOCALIZED_REFERENCES: Record<
       {
         label: "NIH NHLBI – Orientações para peso saudável e balanço energético",
         source: "National Institutes of Health (NIH)",
-        url: "https://www.nhlbi.nih.gov/health/educational/lose_wt/index.htm",
+        url: "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-weight",
       },
     ],
     "calorie-calculator": [
@@ -804,15 +804,15 @@ export const LOCALIZED_REFERENCES: Record<
     "protein-calculator": [
       {
         label: "Academias Nacionais – Valores de Referência Alimentar para proteínas",
-        source: "National Academies Press",
-        url: "https://nap.nationalacademies.org/",
+        source: "National Academies Press / NCBI Bookshelf",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK56068/",
       },
     ],
     "water-intake-calculator": [
       {
-        label: "Academias Nacionais – Valores de Referência Alimentar para água",
-        source: "National Academies of Sciences",
-        url: "https://www.nationalacademies.org/",
+        label: "NHS – Guia sobre água, bebidas e hidratação diária",
+        source: "National Health Service do Reino Unido (NHS)",
+        url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/",
       },
     ],
     "pregnancy-weeks-to-months": [
@@ -824,9 +824,9 @@ export const LOCALIZED_REFERENCES: Record<
     ],
     "pregnancy-due-date-calculator": [
       {
-        label: "Parecer do Comitê ACOG – Métodos para estimar a data provável do parto",
-        source: "ACOG",
-        url: "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date",
+        label: "Parecer do Comitê ACOG n.º 700 – Métodos para estimar a data provável do parto",
+        source: "ACOG / PubMed",
+        url: "https://pubmed.ncbi.nlm.nih.gov/28426621/",
       },
     ],
     "pregnancy-calculator": [

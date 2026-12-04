@@ -17,9 +17,7 @@ export function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const contactEmail =
-    (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim() ||
-    "contact@dailycalcwell.com";
+  const contactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -82,14 +80,19 @@ export function ContactForm() {
           <div>
             <h3 className="font-bold text-slate-900">{c.formSuccessTitle}</h3>
             <p className="mt-1 text-sm text-slate-700 leading-relaxed">
-              {c.formSuccessBody}{" "}
-              <a
-                href={`mailto:${contactEmail}`}
-                className="font-mono font-medium text-sky-800 underline hover:text-sky-950"
-              >
-                {contactEmail}
-              </a>
-              .
+              {c.formSuccessBody}
+              {contactEmail && (
+                <>
+                  {" "}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="font-mono font-medium text-sky-800 underline hover:text-sky-950"
+                  >
+                    {contactEmail}
+                  </a>
+                  .
+                </>
+              )}
             </p>
             <button
               type="button"

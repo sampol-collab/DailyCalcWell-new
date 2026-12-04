@@ -19,9 +19,7 @@ interface LocaleProp {
 
 const PUBLISHER_NAME =
   (process.env.NEXT_PUBLIC_PUBLISHER_NAME || "").trim() || "DailyCalcWell";
-const CONTACT_EMAIL =
-  (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim() ||
-  "contact@dailycalcwell.com";
+const CONTACT_EMAIL = (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim();
 const BUSINESS_ADDRESS = (
   process.env.NEXT_PUBLIC_BUSINESS_ADDRESS || ""
 ).trim();
@@ -68,14 +66,18 @@ export function AboutPageView({ locale = DEFAULT_LOCALE }: LocaleProp) {
           <p className="mt-2">
             {p.operatedBy}{" "}
             <span className="font-medium text-slate-900">{PUBLISHER_NAME}</span>
-            <br />
-            {p.contactEmail}{" "}
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="font-mono text-sm text-sky-700 underline hover:text-sky-900"
-            >
-              {CONTACT_EMAIL}
-            </a>
+            {CONTACT_EMAIL && (
+              <>
+                <br />
+                {p.contactEmail}{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="font-mono text-sm text-sky-700 underline hover:text-sky-900"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </>
+            )}
             {BUSINESS_ADDRESS && (
               <>
                 <br />
@@ -126,8 +128,19 @@ export function ContactPageView({ locale = DEFAULT_LOCALE }: LocaleProp) {
       <p className="mt-3 text-base leading-relaxed text-slate-600">
         {p.subtitle}
       </p>
+      {CONTACT_EMAIL && (
+        <p className="mt-3 text-sm text-slate-700">
+          {ui.pages.about.contactEmail}{" "}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="font-mono font-medium text-sky-700 underline hover:text-sky-900"
+          >
+            {CONTACT_EMAIL}
+          </a>
+        </p>
+      )}
 
-      <div className="mt-8">
+      <div className="mt-6">
         <ContactForm />
       </div>
     </div>

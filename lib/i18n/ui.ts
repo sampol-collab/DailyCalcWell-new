@@ -528,7 +528,7 @@ const EN_UI: UiDictionary = {
       formReset: "Send Another Message",
       formSuccessTitle: "Inquiry Sent",
       formSuccessBody:
-        "Thank you for reaching out. Your inquiry has been submitted and we typically review messages within 2–3 business days. For urgent matters, you can also email",
+        "Thank you for reaching out. Your inquiry has been submitted and we typically review messages within 2–3 business days.",
       topics: {
         feedback: "Calculator Feedback or Suggestion",
         correction: "Formula or Content Correction",
@@ -540,7 +540,7 @@ const EN_UI: UiDictionary = {
         email: "Please enter a valid email address.",
         message: "Please enter a message of at least 10 characters.",
         submit:
-          "Could not send your inquiry right now. Please try again or email contact@dailycalcwell.com directly.",
+          "Could not send your inquiry right now. Please try again shortly.",
       },
     },
     privacy: {
@@ -570,7 +570,7 @@ const EN_UI: UiDictionary = {
         },
         {
           heading: "5. Your Privacy Choices & Contact",
-          body: "You may accept, decline, or update your consent preferences at any time using Cookie Preferences in the website footer. For privacy inquiries, email contact@dailycalcwell.com.",
+          body: "You may accept, decline, or update your consent preferences at any time using Cookie Preferences in the website footer. For privacy inquiries, please reach out via our Contact Us page.",
         },
       ],
     },
@@ -599,7 +599,7 @@ const EN_UI: UiDictionary = {
         },
         {
           heading: "5. Contact Information",
-          body: "Questions about these terms may be sent to contact@dailycalcwell.com.",
+          body: "Questions about these terms may be submitted through our Contact Us page.",
         },
       ],
     },
@@ -652,7 +652,7 @@ const EN_UI: UiDictionary = {
         },
         {
           heading: "4. Reader Feedback & Corrections",
-          body: "We welcome bug reports, edge-case notes, unit-conversion checks, and wording corrections through our Contact Us page or by emailing contact@dailycalcwell.com. Reported calculation errors are investigated and verified against reference cases before updates are published.",
+          body: "We welcome bug reports, edge-case notes, unit-conversion checks, and wording corrections through our Contact Us page. Reported calculation errors are investigated and verified against reference cases before updates are published.",
         },
       ],
     },
@@ -966,7 +966,7 @@ const HI_UI: UiDictionary = {
       formReset: "नया संदेश भेजें",
       formSuccessTitle: "संदेश भेज दिया गया",
       formSuccessBody:
-        "संपर्क करने के लिए धन्यवाद। आपका संदेश भेज दिया गया है और हम सामान्यतः 2–3 कार्यदिवसों में उत्तर देते हैं। आवश्यक विषय के लिए आप ईमेल भी कर सकते हैं:",
+        "संपर्क करने के लिए धन्यवाद। आपका संदेश भेज दिया गया है और हम सामान्यतः 2–3 कार्यदिवसों में उत्तर देते हैं।",
       topics: {
         feedback: "कैलकुलेटर सुझाव या प्रतिक्रिया",
         correction: "सूत्र या सामग्री सुधार",
@@ -978,7 +978,7 @@ const HI_UI: UiDictionary = {
         email: "कृपया मान्य ईमेल पता दर्ज करें।",
         message: "कृपया कम से कम 10 अक्षरों का संदेश लिखें।",
         submit:
-          "अभी आपका संदेश भेजा नहीं जा सका। कृपया पुनः प्रयास करें या सीधे contact@dailycalcwell.com पर ईमेल करें।",
+          "अभी आपका संदेश भेजा नहीं जा सका। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
       },
     },
     privacy: {
@@ -1008,7 +1008,7 @@ const HI_UI: UiDictionary = {
         },
         {
           heading: "5. आपकी गोपनीयता पसंद और संपर्क",
-          body: "आप फ़ुटर में कुकी प्राथमिकताएँ का उपयोग करके कभी भी अपनी सहमति बदल सकते हैं। पूछताछ के लिए contact@dailycalcwell.com पर संपर्क करें।",
+          body: "आप फ़ुटर में कुकी प्राथमिकताएँ का उपयोग करके कभी भी अपनी सहमति बदल सकते हैं। गोपनीयता संबंधी पूछताछ के लिए हमारे संपर्क पृष्ठ का उपयोग करें।",
         },
       ],
     },
@@ -1037,7 +1037,7 @@ const HI_UI: UiDictionary = {
         },
         {
           heading: "5. संपर्क जानकारी",
-          body: "इन शर्तों से संबंधित प्रश्न contact@dailycalcwell.com पर भेजे जा सकते हैं।",
+          body: "इन शर्तों से संबंधित प्रश्न हमारे संपर्क पृष्ठ के माध्यम से भेजे जा सकते हैं।",
         },
       ],
     },
@@ -1405,7 +1405,7 @@ const ES_UI: UiDictionary = {
       formReset: "Enviar Otro Mensaje",
       formSuccessTitle: "Consulta Enviada",
       formSuccessBody:
-        "Gracias por escribirnos. Tu consulta ha sido enviada y normalmente respondemos en 2–3 días hábiles. Para asuntos urgentes, también puedes escribir a",
+        "Gracias por escribirnos. Tu consulta ha sido enviada y normalmente respondemos en 2–3 días hábiles.",
       topics: {
         feedback: "Sugerencia o comentario",
         correction: "Corrección de fórmula o contenido",
@@ -1417,7 +1417,7 @@ const ES_UI: UiDictionary = {
         email: "Por favor ingresa un correo electrónico válido.",
         message: "Por favor ingresa un mensaje de al menos 10 caracteres.",
         submit:
-          "No se pudo enviar tu consulta en este momento. Inténtalo de nuevo o escribe a contact@dailycalcwell.com.",
+          "No se pudo enviar tu consulta en este momento. Inténtalo de nuevo más tarde.",
       },
     },
     privacy: {
@@ -1447,7 +1447,7 @@ const ES_UI: UiDictionary = {
         },
         {
           heading: "5. Tus Opciones y Contacto",
-          body: "Puedes actualizar tu consentimiento en Preferencias de Cookies en el pie de página o escribir a contact@dailycalcwell.com.",
+          body: "Puedes actualizar tu consentimiento en Preferencias de Cookies en el pie de página o escribirnos mediante nuestra página de Contacto.",
         },
       ],
     },
@@ -1476,7 +1476,7 @@ const ES_UI: UiDictionary = {
         },
         {
           heading: "5. Contacto",
-          body: "Consultas sobre estos términos: contact@dailycalcwell.com.",
+          body: "Consultas sobre estos términos a través de nuestra página de Contacto.",
         },
       ],
     },
@@ -1844,7 +1844,7 @@ const FR_UI: UiDictionary = {
       formReset: "Envoyer un Autre Message",
       formSuccessTitle: "Message Envoyé",
       formSuccessBody:
-        "Merci de nous avoir contactés. Votre message a bien été envoyé et nous répondons généralement sous 2 à 3 jours ouvrés. Pour toute urgence, écrivez à",
+        "Merci de nous avoir contactés. Votre message a bien été envoyé et nous répondons généralement sous 2 à 3 jours ouvrés.",
       topics: {
         feedback: "Suggestion ou avis",
         correction: "Correction de formule",
@@ -1856,7 +1856,7 @@ const FR_UI: UiDictionary = {
         email: "Veuillez saisir une adresse e-mail valide.",
         message: "Veuillez saisir un message d'au moins 10 caractères.",
         submit:
-          "Impossible d'envoyer votre message pour le moment. Veuillez réessayer ou écrire à contact@dailycalcwell.com.",
+          "Impossible d'envoyer votre message pour le moment. Veuillez réessayer ultérieurement.",
       },
     },
     privacy: {
@@ -1886,7 +1886,7 @@ const FR_UI: UiDictionary = {
         },
         {
           heading: "5. Vos Choix & Contact",
-          body: "Modifiez votre consentement à tout moment via Préférences Cookies ou écrivez à contact@dailycalcwell.com.",
+          body: "Modifiez votre consentement à tout moment via Préférences Cookies ou contactez-nous via la page Contact.",
         },
       ],
     },
@@ -1915,7 +1915,7 @@ const FR_UI: UiDictionary = {
         },
         {
           heading: "5. Contact",
-          body: "Questions : contact@dailycalcwell.com.",
+          body: "Pour toute question, veuillez utiliser notre page Contact.",
         },
       ],
     },
@@ -2283,7 +2283,7 @@ const DE_UI: UiDictionary = {
       formReset: "Weitere Nachricht senden",
       formSuccessTitle: "Anfrage gesendet",
       formSuccessBody:
-        "Vielen Dank für Ihre Nachricht. Ihre Anfrage wurde gesendet und wird in der Regel innerhalb von 2–3 Werktagen beantwortet. Bei dringenden Anliegen schreiben Sie an",
+        "Vielen Dank für Ihre Nachricht. Ihre Anfrage wurde gesendet und wird in der Regel innerhalb von 2–3 Werktagen beantwortet.",
       topics: {
         feedback: "Feedback oder Vorschlag",
         correction: "Formel- oder Inhaltskorrektur",
@@ -2295,7 +2295,7 @@ const DE_UI: UiDictionary = {
         email: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
         message: "Bitte geben Sie mindestens 10 Zeichen ein.",
         submit:
-          "Ihre Anfrage konnte derzeit nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie an contact@dailycalcwell.com.",
+          "Ihre Anfrage konnte derzeit nicht gesendet werden. Bitte versuchen Sie es später erneut.",
       },
     },
     privacy: {
@@ -2325,7 +2325,7 @@ const DE_UI: UiDictionary = {
         },
         {
           heading: "5. Ihre Rechte & Kontakt",
-          body: "Passen Sie Ihre Auswahl jederzeit in den Cookie-Einstellungen an oder schreiben Sie an contact@dailycalcwell.com.",
+          body: "Passen Sie Ihre Auswahl jederzeit in den Cookie-Einstellungen an oder nutzen Sie unsere Kontaktseite.",
         },
       ],
     },
@@ -2354,7 +2354,7 @@ const DE_UI: UiDictionary = {
         },
         {
           heading: "5. Kontakt",
-          body: "Fragen richten Sie bitte an contact@dailycalcwell.com.",
+          body: "Fragen richten Sie bitte über unsere Kontaktseite an uns.",
         },
       ],
     },
@@ -2722,7 +2722,7 @@ const PT_UI: UiDictionary = {
       formReset: "Enviar Outra Mensagem",
       formSuccessTitle: "Mensagem Enviada",
       formSuccessBody:
-        "Obrigado pelo contato. Sua mensagem foi enviada e costumamos responder em 2–3 dias úteis. Para assuntos urgentes, escreva também para",
+        "Obrigado pelo contato. Sua mensagem foi enviada e costumamos responder em 2–3 dias úteis.",
       topics: {
         feedback: "Sugestão ou feedback",
         correction: "Correção de fórmula",
@@ -2734,7 +2734,7 @@ const PT_UI: UiDictionary = {
         email: "Informe um e-mail válido.",
         message: "Digite uma mensagem com pelo menos 10 caracteres.",
         submit:
-          "Não foi possível enviar sua mensagem agora. Tente novamente ou escreva para contact@dailycalcwell.com.",
+          "Não foi possível enviar sua mensagem agora. Tente novamente em instantes.",
       },
     },
     privacy: {
@@ -2764,7 +2764,7 @@ const PT_UI: UiDictionary = {
         },
         {
           heading: "5. Suas Escolhas & Contato",
-          body: "Atualize seu consentimento em Preferências de Cookies ou escreva para contact@dailycalcwell.com.",
+          body: "Atualize seu consentimento em Preferências de Cookies ou entre em contato pela nossa página de Contato.",
         },
       ],
     },
@@ -2793,7 +2793,7 @@ const PT_UI: UiDictionary = {
         },
         {
           heading: "5. Contato",
-          body: "Dúvidas: contact@dailycalcwell.com.",
+          body: "Dúvidas podem ser enviadas pela nossa página de Contato.",
         },
       ],
     },

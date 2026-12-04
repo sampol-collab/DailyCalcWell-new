@@ -58,9 +58,7 @@ export function buildOrganizationSchema() {
   const siteUrl = getSiteUrl();
   const publisherName =
     (process.env.NEXT_PUBLIC_PUBLISHER_NAME || "").trim() || SITE_NAME;
-  const contactEmail =
-    (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim() ||
-    "contact@dailycalcwell.com";
+  const contactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim();
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -71,7 +69,8 @@ export function buildOrganizationSchema() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
-      email: contactEmail,
+      url: `${siteUrl}/contact/`,
+      ...(contactEmail ? { email: contactEmail } : {}),
     },
   };
 }

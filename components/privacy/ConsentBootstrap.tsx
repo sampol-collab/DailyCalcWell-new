@@ -72,7 +72,7 @@ export function ConsentBootstrap() {
           ad_user_data: adsGranted ? 'granted' : 'denied',
           ad_personalization: adsGranted ? 'granted' : 'denied'
         });
-      } else {
+      } else if (regionMode === 'row') {
         gtag('consent', 'default', {
           analytics_storage: 'granted',
           ad_storage: gpc ? 'denied' : 'granted',
@@ -86,6 +86,14 @@ export function ConsentBootstrap() {
           ad_personalization: 'denied',
           wait_for_update: 500,
           region: ${JSON.stringify(EEA_UK_CH_COUNTRY_CODES)}
+        });
+      } else {
+        gtag('consent', 'default', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          wait_for_update: 500
         });
       }
 

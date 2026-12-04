@@ -27,6 +27,24 @@
     Cache-Control = "public, max-age=3600"
 
 [[redirects]]
+  from = "http://www.dailycalcwell.com/*"
+  to = "https://dailycalcwell.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.dailycalcwell.com/*"
+  to = "https://dailycalcwell.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://dailycalcwell.com/*"
+  to = "https://dailycalcwell.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://dailycalcwell.netlify.app/*"
   to = "https://dailycalcwell.com/:splat"
   status = 301
